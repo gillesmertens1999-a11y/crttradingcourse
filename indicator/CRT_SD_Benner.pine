@@ -1,0 +1,808 @@
+//@version=6
+indicator("CRT + S/D + Benner (MTF)", shorttitle = "CRT S/D Benner", overlay = true, max_lines_count = 500, max_boxes_count = 500, max_labels_count = 500, max_bars_back = 500)
+
+// =====================================================================================
+// CRT (30m / 1H / 4H / 1D)  +  15m Supply & Demand  +  break & retest entry  +  Benner cycle
+// Put the chart on the ENTRY timeframe: 15m, 5m, 3m or 1m.
+// Non-repainting: HTF values come from the last CLOSED HTF candle, signals fire on bar close.
+// =====================================================================================
+
+// ───────────────────────────── Inputs ─────────────────────────────
+g1 = "CRT · higher timeframes"
+on30      = input.bool(true, "30m", inline = "tf", group = g1, display = display.none)
+on60      = input.bool(true, "1H",  inline = "tf", group = g1, display = display.none)
+on240     = input.bool(true, "4H",  inline = "tf", group = g1, display = display.none)
+onD       = input.bool(true, "1D",  inline = "tf", group = g1, display = display.none)
+sigMode   = input.string("Both", "Signal mode", options = ["Both", "Buy only", "Sell only"], group = g1, display = display.none)
+minStack  = input.int(1, "Min. timeframes swept together", minval = 1, maxval = 4, group = g1, display = display.none)
+stackWin  = input.int(6, "Bars that count as 'together'", minval = 1, maxval = 50, group = g1, display = display.none)
+waitClose = input.bool(true, "Bias needs the HTF candle to close back inside", group = g1, display = display.none)
+dr30      = input.bool(false, "30m", inline = "dr", group = g1, display = display.none)
+dr60      = input.bool(false, "1H",  inline = "dr", group = g1, display = display.none)
+dr240     = input.bool(true,  "4H",  inline = "dr", group = g1, display = display.none)
+drD       = input.bool(true,  "1D  ← draw levels for (signals still use all ticked TFs above)", inline = "dr", group = g1, display = display.none)
+showMid   = input.bool(true, "Show 50% lines", group = g1, display = display.none)
+noGaps    = input.bool(true, "Ignore gaps through a level (session / weekend opens)", group = g1, display = display.none)
+discOnly  = input.bool(false, "Only buy below 50% / sell above 50%", group = g1, display = display.none)
+g2 = "Supply & Demand"
+zTF       = input.timeframe("15", "Zone timeframe", group = g2, display = display.none)
+maxBase   = input.int(3, "Max base candles", minval = 1, maxval = 5, group = g2, display = display.none)
+bodyPct   = input.float(50, "Base candle max body (% of range)", minval = 10, maxval = 90, group = g2, display = display.none)
+impMult   = input.float(1.5, "Impulse strength (× ATR)", minval = 0.5, step = 0.1, group = g2, display = display.none)
+zShow     = input.int(1, "Zones shown each side (most recent valid)", minval = 1, maxval = 5, group = g2, display = display.none)
+zKeep     = input.int(10, "Zones remembered each side (backups)", minval = 1, maxval = 30, group = g2, display = display.none)
+showZones = input.bool(true, "Show zones", group = g2, display = display.none)
+g3 = "Entry · breakout + retest or bounce (chart TF)"
+maxBars   = input.int(30, "Max bars after bias confirmed to enter", minval = 5, group = g3, display = display.none)
+holdBars  = input.int(3, "Bars allowed for the hold (retest or bounce)", minval = 0, maxval = 10, group = g3, display = display.none)
+slMode    = input.string("Beyond retested zone", "Stop placement", options = ["Beyond retested zone", "Beyond sweep wick"], group = g3, display = display.none)
+slBuf     = input.float(0.1, "Stop buffer (× ATR)", minval = 0, step = 0.05, group = g3, display = display.none)
+useTP3    = input.bool(false, "Use TP3 (R multiple) as final target", inline = "tp3", group = g3, display = display.none)
+tp3R      = input.float(2.0, "R", minval = 0.5, step = 0.5, inline = "tp3", group = g3, display = display.none)
+maxTrade  = input.int(150, "Stop tracking a trade after (bars)", minval = 10, group = g3, display = display.none)
+g4 = "Benner cycle"
+showBen   = input.bool(true, "Show Benner rows in dashboard", group = g4, display = display.none)
+showBands = input.bool(true, "Show A/B/C year bands (weekly chart and above)", group = g4, display = display.none)
+yA        = input.string("1927,1945,1965,1981,1999,2019,2035,2053", "A years (panic)", group = g4, display = display.none)
+yB        = input.string("1926,1935,1945,1953,1962,1972,1980,1989,1999,2007,2016,2026,2034,2043,2053", "B years (good times · sell)", group = g4, display = display.none)
+yC        = input.string("1924,1931,1942,1951,1958,1969,1978,1985,1996,2005,2012,2023,2032,2039,2050,2059", "C years (hard times · buy)", group = g4, display = display.none)
+benMode   = input.string("Not on forex", "Benner counts in score on", options = ["All charts", "Not on forex", "Off"], group = g4, display = display.none)
+benFilter = input.bool(false, "Use Benner as signal filter", group = g4, display = display.none)
+g5 = "Confluence & alerts"
+histMode  = input.string("Live trade only", "Trades shown on chart", options = ["Live trade only", "Last trade", "Last 5 trades", "All", "Off"], group = g5, display = display.none)
+minScore  = input.int(2, "Minimum score to plot (1–3)", minval = 1, maxval = 3, group = g5, display = display.none)
+alSweep   = input.bool(true, "Alert: sweep (setup forming)", group = g5, display = display.none)
+alEntry   = input.bool(true, "Alert: entry (retest held)", group = g5, display = display.none)
+alTP      = input.bool(true, "Alert: TP hit", group = g5, display = display.none)
+alSL      = input.bool(true, "Alert: SL hit", group = g5, display = display.none)
+showTbl   = input.bool(false, "Show dashboard", group = g5, display = display.none)
+tblPos    = input.string("Bottom left", "Dashboard position", options = ["Top right", "Bottom right", "Bottom left", "Top left"], group = g5, display = display.none)
+g7 = "Market structure"
+stTF      = input.timeframe("240", "Structure timeframe", group = g7, display = display.none)
+stLen     = input.int(3, "Swing size (candles on each side)", minval = 1, maxval = 10, group = g7, display = display.none)
+stFilter  = input.bool(true, "Only trade with the structure", group = g7, display = display.none)
+showSw    = input.bool(true, "Show HH / HL / LH / LL labels", group = g7, display = display.none)
+maxSw     = input.int(8, "How many swing labels", minval = 2, maxval = 30, group = g7, display = display.none)
+showFlip  = input.bool(true, "Show trend-flip level", group = g7, display = display.none)
+showBadge = input.bool(true, "Show trend badge (top right)", group = g7, display = display.none)
+
+g6 = "Colours"
+col30  = input.color(#00bcd4, "30m", inline = "c1", group = g6, display = display.none)
+col60  = input.color(#ab47bc, "1H",  inline = "c1", group = g6, display = display.none)
+col240 = input.color(#2962ff, "4H",  inline = "c1", group = g6, display = display.none)
+colD   = input.color(#9e9e9e, "1D",  inline = "c1", group = g6, display = display.none)
+colDem = input.color(#089981, "Demand", inline = "c2", group = g6, display = display.none)
+colSup = input.color(#f23645, "Supply", inline = "c2", group = g6, display = display.none)
+colBuy = input.color(#26a69a, "Buy",  inline = "c3", group = g6, display = display.none)
+colSel = input.color(#ef5350, "Sell", inline = "c3", group = g6, display = display.none)
+// ───────────────────────────── Types ─────────────────────────────
+type Zone
+    float top
+    float bot
+    bool  isSup = false
+    int   ct
+    int   lt
+    int   state = 0     // 0 fresh · 1 tested · 2 broken
+    box   bx
+
+type TF
+    string tf
+    string name
+    color  col
+    bool   on = false
+    bool   draw = false
+    int    idx = 0
+    float  hi
+    float  lo
+    float  mid
+    float  lastClose
+    int    curT
+    bool   newC = false
+    bool   bullSw = false
+    bool   bearSw = false
+    int    bullBar
+    int    bearBar
+    line   lH
+    line   lL
+    line   lM
+    label  bH
+    label  bL
+    label  bM
+
+type TradeDraw
+    label        sig
+    box          r
+    box          w
+    line         t1
+    array<label> hits
+    bool         active = true
+
+type Setup
+    bool   isBull = true
+    int    state = 0    // 0 idle · 1 wait HTF close (bias) · 2 watching zones · 3 broken, wait retest · 4 retest, wait hold · 5 in trade
+    int    tfIdx = -1
+    float  lvl
+    float  mid
+    float  far
+    float  ext
+    int    sweepBar
+    int    sweepTime
+    int    breakBar
+    int    retestBar
+    int    armBar
+    int    bzBar
+    int    stack = 1
+    bool   inZone = false
+    bool   htfChecked = false
+    bool   htfOk = false
+    Zone   pz
+    Zone   bz
+    int    score = 1
+    float  entry
+    float  sl
+    float  tp1
+    float  tp2
+    float  tp3
+    int    entryBar
+    bool   tp1Hit = false
+    bool   tp2Hit = false
+    box    bR
+    box    bW
+    box    bZ
+    TradeDraw td
+    line   lT1
+    string status = "waiting for sweep"
+
+// ───────────────────────────── Globals ─────────────────────────────
+atr       = ta.atr(14)
+chartOK   = timeframe.in_seconds() <= 900
+isHTFcht  = timeframe.isweekly or timeframe.ismonthly
+
+var array<TF>   tfs = array.new<TF>()
+var array<Zone> dem = array.new<Zone>()
+var array<Zone> sup = array.new<Zone>()
+var array<int>  arrA = array.new<int>()
+var array<int>  arrB = array.new<int>()
+var array<int>  arrC = array.new<int>()
+var Setup bullS = Setup.new(isBull = true)
+var array<TradeDraw> tds = array.new<TradeDraw>()
+var Setup bearS = Setup.new(isBull = false)
+
+parseYears(string s) =>
+    array<int> out = array.new<int>()
+    for p in str.split(s, ",")
+        float v = str.tonumber(str.trim(p))
+        if not na(v)
+            array.push(out, int(v))
+    out
+
+if barstate.isfirst
+    int cs = timeframe.in_seconds()
+    array.push(tfs, TF.new(tf = "30",  name = "30m", col = col30,  idx = 0, draw = dr30,  on = on30  and timeframe.in_seconds("30")  > cs))
+    array.push(tfs, TF.new(tf = "60",  name = "1H",  col = col60,  idx = 1, draw = dr60,  on = on60  and timeframe.in_seconds("60")  > cs))
+    array.push(tfs, TF.new(tf = "240", name = "4H",  col = col240, idx = 2, draw = dr240, on = on240 and timeframe.in_seconds("240") > cs))
+    array.push(tfs, TF.new(tf = "D",   name = "1D",  col = colD,   idx = 3, draw = drD,   on = onD   and timeframe.in_seconds("D")   > cs))
+    arrA := parseYears(yA)
+    arrB := parseYears(yB)
+    arrC := parseYears(yC)
+
+// ───────────────────────────── Benner helpers ─────────────────────────────
+lastLE(array<int> a, int y) =>
+    int r = na
+    for v in a
+        if v <= y and (na(r) or v > r)
+            r := v
+    r
+
+nextGT(array<int> a, int y) =>
+    int r = na
+    for v in a
+        if v > y and (na(r) or v < r)
+            r := v
+    r
+
+bennerBull(int y) =>
+    int lc = lastLE(arrC, y)
+    int lb = lastLE(arrB, y)
+    not na(lc) and (na(lb) or lc > lb)
+
+benBull = bennerBull(year)
+benUse  = benMode == "All charts" or (benMode == "Not on forex" and syminfo.type != "forex")
+
+bandCol = not (showBands and isHTFcht) ? na : array.includes(arrA, year) ? color.new(colSup, 80) : array.includes(arrB, year) ? color.new(#ffb74d, 80) : array.includes(arrC, year) ? color.new(colDem, 80) : na
+bgcolor(bandCol, title = "Benner year bands")
+// invisible plot of price: ties the indicator to the chart's price scale so drawings move with the candles
+plot(close, "Price anchor", color = color.new(color.black, 100), editable = false, display = display.pane)
+
+// ───────────────────────────── Market structure (structure TF, last closed candle, no repaint) ─────────────────────────────
+// Swings = pivot highs / lows. Trend = direction of the last close through a swing:
+// close above the last swing high → UP · close below the last swing low → DOWN (lesson 5 of the course).
+f_struct() =>
+    var float lastH = na
+    var float lastL = na
+    var int   tr    = 0
+    float ph = ta.pivothigh(high[1], stLen, stLen)
+    float pl = ta.pivotlow(low[1], stLen, stLen)
+    int    tH = na
+    int    tL = na
+    string kH = ""
+    string kL = ""
+    if not na(ph)
+        kH    := na(lastH) ? "H" : ph > lastH ? "HH" : "LH"
+        lastH := ph
+        tH    := time[stLen + 1]
+    if not na(pl)
+        kL    := na(lastL) ? "L" : pl > lastL ? "HL" : "LL"
+        lastL := pl
+        tL    := time[stLen + 1]
+    if not na(lastL) and close[1] < lastL and tr >= 0
+        tr := -1
+    else if not na(lastH) and close[1] > lastH and tr <= 0
+        tr := 1
+    [tr, lastH, lastL, ph, tH, kH, pl, tL, kL]
+
+[stTr, stH, stL, sPH, sTH, sKH, sPL, sTL, sKL] = request.security(syminfo.tickerid, stTF, f_struct(), lookahead = barmerge.lookahead_on)
+stName = stTF == "240" ? "4H" : stTF == "60" ? "1H" : stTF == "D" or stTF == "1D" ? "1D" : stTF == "30" ? "30m" : stTF
+
+var array<label> swLbls = array.new<label>()
+var int lastHT = na
+var int lastLT = na
+
+addSwing(int t, float y, string k, bool isHigh) =>
+    if showSw and k != ""
+        color c = k == "HH" or k == "HL" ? colBuy : k == "LH" or k == "LL" ? colSel : color.gray
+        label l = label.new(t, y, stName + " " + k, xloc = xloc.bar_time, style = isHigh ? label.style_label_down : label.style_label_up, color = color.new(c, 30), textcolor = color.white, size = size.tiny)
+        array.push(swLbls, l)
+        if array.size(swLbls) > maxSw
+            label.delete(array.shift(swLbls))
+    0
+
+if not na(sTH) and (na(sTH[1]) or sTH != sTH[1])
+    lastHT := sTH
+    addSwing(sTH, sPH, sKH, true)
+if not na(sTL) and (na(sTL[1]) or sTL != sTL[1])
+    lastLT := sTL
+    addSwing(sTL, sPL, sKL, false)
+
+var line  flipLn = na
+var label flipLb = na
+var table stTb   = table.new(position.top_right, 1, 1, border_width = 0)
+if barstate.islast
+    line.delete(flipLn)
+    label.delete(flipLb)
+    if showFlip and stTr != 0
+        float lvl = stTr == 1 ? stL : stH
+        int   lt  = stTr == 1 ? lastLT : lastHT
+        if not na(lvl) and not na(lt)
+            color fc = stTr == 1 ? colBuy : colSel
+            flipLn := line.new(lt, lvl, time, lvl, xloc = xloc.bar_time, extend = extend.right, color = color.new(fc, 20), style = line.style_dashed, width = 2)
+            flipLb := label.new(time + 12 * timeframe.in_seconds() * 1000, lvl, stName + (stTr == 1 ? " uptrend ends BELOW here" : " downtrend ends ABOVE here"), xloc = xloc.bar_time, style = label.style_label_left, color = color.new(fc, 25), textcolor = color.white, size = size.tiny)
+    if showBadge
+        string bt = stTr == 1 ? stName + " structure: UP ▲  (buys easier)" : stTr == -1 ? stName + " structure: DOWN ▼  (sells easier)" : stName + " structure: not clear yet"
+        table.cell(stTb, 0, 0, bt, text_color = color.white, text_size = size.small, bgcolor = stTr == 1 ? color.new(colBuy, 15) : stTr == -1 ? color.new(colSel, 15) : color.new(color.gray, 30))
+
+// ───────────────────────────── HTF CRT data (last closed candle, no repaint) ─────────────────────────────
+[h30, l30, k30, s30, t30] = request.security(syminfo.tickerid, "30",  [high[1], low[1], close[1], time[1], time], lookahead = barmerge.lookahead_on)
+[h60, l60, k60, s60, t60] = request.security(syminfo.tickerid, "60",  [high[1], low[1], close[1], time[1], time], lookahead = barmerge.lookahead_on)
+[h4h, l4h, k4h, s4h, t4h] = request.security(syminfo.tickerid, "240", [high[1], low[1], close[1], time[1], time], lookahead = barmerge.lookahead_on)
+[hD,  lD,  kD,  sD,  tD ] = request.security(syminfo.tickerid, "D",   [high[1], low[1], close[1], time[1], time], lookahead = barmerge.lookahead_on)
+
+procTF(TF s, float ph, float pl, float pc, int st, int ct) =>
+    s.newC := false
+    if s.on and not na(ph) and not na(pl) and not na(ct)
+        if na(s.curT) or ct != s.curT
+            s.curT      := ct
+            s.newC      := true
+            s.lastClose := pc
+            s.hi        := ph
+            s.lo        := pl
+            s.mid       := (ph + pl) / 2
+            s.bullSw    := false
+            s.bearSw    := false
+            if s.draw
+                line.delete(s.lH)
+                line.delete(s.lL)
+                line.delete(s.lM)
+                label.delete(s.bH)
+                label.delete(s.bL)
+                label.delete(s.bM)
+                s.lH := line.new(st, ph, ct, ph, xloc = xloc.bar_time, extend = extend.right, color = s.col, width = 1)
+                s.lL := line.new(st, pl, ct, pl, xloc = xloc.bar_time, extend = extend.right, color = s.col, width = 1)
+                s.bH := label.new(ct, ph, s.name + " H " + str.tostring(ph, format.mintick), xloc = xloc.bar_time, style = label.style_label_left, color = color.new(s.col, 25), textcolor = color.white, size = size.tiny)
+                s.bL := label.new(ct, pl, s.name + " L " + str.tostring(pl, format.mintick), xloc = xloc.bar_time, style = label.style_label_left, color = color.new(s.col, 25), textcolor = color.white, size = size.tiny)
+                if showMid
+                    s.lM := line.new(st, s.mid, ct, s.mid, xloc = xloc.bar_time, extend = extend.right, color = s.col, style = line.style_dashed, width = 1)
+                    s.bM := label.new(ct, s.mid, s.name + " 50% " + str.tostring(s.mid, format.mintick), xloc = xloc.bar_time, style = label.style_label_left, color = color.new(s.col, 45), textcolor = color.white, size = size.tiny)
+        if not s.bullSw and low < s.lo and (not noGaps or open >= s.lo)
+            s.bullSw  := true
+            s.bullBar := bar_index
+        if not s.bearSw and high > s.hi and (not noGaps or open <= s.hi)
+            s.bearSw  := true
+            s.bearBar := bar_index
+    s.newC
+
+procTF(array.get(tfs, 0), h30, l30, k30, s30, t30)
+procTF(array.get(tfs, 1), h60, l60, k60, s60, t60)
+procTF(array.get(tfs, 2), h4h, l4h, k4h, s4h, t4h)
+procTF(array.get(tfs, 3), hD,  lD,  kD,  sD,  tD)
+
+// ───────────────────────────── Supply & demand zones (computed on zone TF, last closed candle) ─────────────────────────────
+f_zones() =>
+    float a    = ta.atr(14)[1]
+    bool  nD   = false
+    bool  nS   = false
+    int   n    = 0
+    float bHi  = na
+    float bLo  = na
+    float bbHi = na
+    float bbLo = na
+    for i = 2 to maxBase + 1
+        float r = high[i] - low[i]
+        float b = math.abs(close[i] - open[i])
+        if r > 0 and b <= r * bodyPct / 100
+            n    += 1
+            bHi  := na(bHi)  ? high[i] : math.max(bHi, high[i])
+            bLo  := na(bLo)  ? low[i]  : math.min(bLo, low[i])
+            bbHi := na(bbHi) ? math.max(open[i], close[i]) : math.max(bbHi, math.max(open[i], close[i]))
+            bbLo := na(bbLo) ? math.min(open[i], close[i]) : math.min(bbLo, math.min(open[i], close[i]))
+        else
+            break
+    float r1 = high[1] - low[1]
+    if n > 0 and not na(a) and r1 >= impMult * a
+        if close[1] > open[1] and close[1] > bHi
+            nD := true
+        else if close[1] < open[1] and close[1] < bLo
+            nS := true
+    [nD, nS, bHi, bLo, bbHi, bbLo, time[1], time[1 + n], close[1]]
+
+[zNewD, zNewS, zbHi, zbLo, zbbHi, zbbLo, zImpT, zBaseT, zC] = request.security(syminfo.tickerid, zTF, f_zones(), lookahead = barmerge.lookahead_on)
+newZBar = not na(zImpT) and zImpT != zImpT[1]
+
+addZone(array<Zone> arr, float top, float bot, bool isSup, int ct, int lt) =>
+    array.unshift(arr, Zone.new(top = top, bot = bot, isSup = isSup, ct = ct, lt = lt, state = 0))
+    if array.size(arr) > zKeep
+        Zone old = array.pop(arr)
+        box.delete(old.bx)
+    array.size(arr)
+
+// broken zone (a zone-TF candle closes beyond its far edge) = invalid → removed
+updZones(array<Zone> arr, bool newBar, float c15) =>
+    int n = array.size(arr)
+    if n > 0
+        for i = n - 1 to 0
+            Zone z = array.get(arr, i)
+            bool broken = newBar and not na(c15) and (z.isSup ? c15 > z.top : c15 < z.bot)
+            if broken
+                array.remove(arr, i)
+                box.delete(z.bx)
+            else if (z.isSup ? high >= z.bot : low <= z.top)
+                z.state := 1
+    n
+
+// draw only the most recent valid zone(s); if one breaks, the next valid one takes its place
+drawZones(array<Zone> arr) =>
+    int shown = 0
+    for z in arr
+        box.delete(z.bx)
+        z.bx := na
+        if showZones and shown < zShow
+            color c = z.isSup ? colSup : colDem
+            string tx = (z.isSup ? "SUPPLY " : "DEMAND ") + zTF + "m " + str.tostring(z.bot, format.mintick) + "–" + str.tostring(z.top, format.mintick) + (z.state == 0 ? " · fresh" : " · tested")
+            z.bx := box.new(left = z.lt, top = z.top, right = time, bottom = z.bot, xloc = xloc.bar_time, extend = extend.right, border_color = color.new(c, 40), bgcolor = color.new(c, 85), text = tx, text_size = size.tiny, text_color = color.new(c, 10), text_halign = text.align_right)
+            shown += 1
+    shown
+
+if newZBar
+    if zNewD and zbbHi > zbLo
+        addZone(dem, zbbHi, zbLo, false, zImpT, zBaseT)
+    if zNewS and zbHi > zbbLo
+        addZone(sup, zbHi, zbbLo, true, zImpT, zBaseT)
+updZones(dem, newZBar, zC)
+updZones(sup, newZBar, zC)
+if barstate.islast
+    drawZones(dem)
+    drawZones(sup)
+
+// ───────────────────────────── Setup helpers ─────────────────────────────
+grade(int sc) => sc >= 3 ? "A+" : sc == 2 ? "B" : "C"
+
+newSweepIdx(bool bull) =>
+    int idx = -1
+    for [i, s] in tfs
+        if s.on and (bull ? (s.bullSw and s.bullBar == bar_index) : (s.bearSw and s.bearBar == bar_index))
+            idx := i
+    idx
+
+countStack(bool bull) =>
+    int n = 0
+    for s in tfs
+        if s.on and (bull ? (s.bullSw and bar_index - s.bullBar <= stackWin) : (s.bearSw and bar_index - s.bearBar <= stackWin))
+            n += 1
+    n
+
+extInZone(array<Zone> arr, float x) =>
+    bool r = false
+    for z in arr
+        if z.state < 2 and x <= z.top and x >= z.bot
+            r := true
+    r
+
+setTarget(Setup s, int idx) =>
+    TF t = array.get(tfs, idx)
+    s.tfIdx      := idx
+    s.lvl        := s.isBull ? t.lo : t.hi
+    s.mid        := t.mid
+    s.far        := s.isBull ? t.hi : t.lo
+    s.htfChecked := false
+
+cancel(Setup s, string why) =>
+    s.state  := 0
+    s.status := "cancelled · " + why
+
+hitLabel(Setup s, float y, string txt, color c) =>
+    label l = na
+    if histMode != "Off"
+        l := label.new(bar_index, y, txt, style = label.style_label_left, color = color.new(c, 10), textcolor = color.white, size = size.tiny)
+    if not na(s.td) and not na(l)
+        array.push(s.td.hits, l)
+    l
+
+// remove drawings of old, finished trades so only the latest one(s) stay on the chart
+pruneTrades() =>
+    int keep = histMode == "Last trade" ? 1 : histMode == "Last 5 trades" ? 5 : histMode == "All" ? 100000 : 0
+    int i = 0
+    while array.size(tds) > keep and i < array.size(tds)
+        TradeDraw d = array.get(tds, i)
+        if not d.active
+            label.delete(d.sig)
+            box.delete(d.r)
+            box.delete(d.w)
+            line.delete(d.t1)
+            for h in d.hits
+                label.delete(h)
+            array.remove(tds, i)
+            i -= 1
+        i += 1
+    array.size(tds)
+
+// ───────────────────────────── Setup engine (one per direction) ─────────────────────────────
+// States: 0 idle · 1 swept, waiting for HTF close back inside (bias) · 2 bias confirmed, watching 15m zones
+//         3 zone broken, waiting for retest · 4 retest, waiting for hold · 5 in trade
+
+// first zone crossed this bar in the bias direction (buy: close goes above a supply · sell: close goes below a demand)
+crossedZone(array<Zone> arr, bool bull) =>
+    Zone best = na
+    for z in arr
+        if z.state < 2 and (bull ? (close > z.top and close[1] <= z.top) : (close < z.bot and close[1] >= z.bot))
+            if na(best) or (bull ? z.top > best.top : z.bot < best.bot)
+                best := z
+    best
+
+// zone price is dipping into this bar (buy: into a demand · sell: into a supply)
+touchedZone(array<Zone> arr, bool bull) =>
+    Zone best = na
+    for z in arr
+        if z.state < 2 and (bull ? (low <= z.top and high >= z.bot) : (high >= z.bot and low <= z.top))
+            if na(best) or (bull ? z.top > best.top : z.bot < best.bot)
+                best := z
+    best
+
+// open the trade (filters, stop, targets, drawings, alert). Returns true when a trade was opened.
+doEntry(Setup s, float zTop, float zBot, string kind) =>
+    bool bull     = s.isBull
+    bool ok       = false
+    bool benAgree = bull ? benBull : not benBull
+    bool okDisc   = not discOnly or (bull ? close < s.mid : close > s.mid)
+    bool okStruct = not stFilter or (bull ? stTr == 1 : stTr == -1)
+    if s.score < minScore or s.stack < minStack or (benFilter and benUse and not benAgree) or not okDisc or not okStruct
+        cancel(s, not okStruct ? "against " + stName + " structure" : "filtered (score/stack/Benner/50%)")
+    else
+        float slBase = slMode == "Beyond retested zone" ? (bull ? zBot : zTop) : s.ext
+        float sl     = bull ? slBase - slBuf * atr : slBase + slBuf * atr
+        float risk   = math.abs(close - sl)
+        if risk <= 0 or (bull ? close >= s.far : close <= s.far) or (bull ? sl >= close : sl <= close)
+            cancel(s, "no room to target")
+        else
+            ok         := true
+            s.state    := 5
+            s.entry    := close
+            s.sl       := sl
+            s.entryBar := bar_index
+            s.tp1      := s.mid
+            s.tp2      := s.far
+            s.tp3      := bull ? close + tp3R * risk : close - tp3R * risk
+            float fin  = useTP3 ? s.tp3 : s.tp2
+            color cD   = bull ? colBuy : colSel
+            string tfn = array.get(tfs, s.tfIdx).name
+            s.bR  := na
+            s.bW  := na
+            s.lT1 := na
+            s.td  := na
+            if histMode != "Off"
+                s.bR  := box.new(bar_index, math.max(s.entry, s.sl), bar_index + 1, math.min(s.entry, s.sl), border_width = 0, bgcolor = color.new(colSel, 82), text = "SL " + str.tostring(s.sl, format.mintick), text_size = size.tiny, text_color = color.white, text_halign = text.align_right)
+                s.bW  := box.new(bar_index, math.max(s.entry, fin), bar_index + 1, math.min(s.entry, fin), border_width = 0, bgcolor = color.new(colBuy, 85), text = (useTP3 ? "TP3 " : "TP2 ") + str.tostring(fin, format.mintick), text_size = size.tiny, text_color = color.white, text_halign = text.align_right)
+                s.lT1 := line.new(bar_index, s.tp1, bar_index + 1, s.tp1, color = cD, style = line.style_dotted, width = 1)
+                string tx = (bull ? "▲ BUY · " : "▼ SELL · ") + tfn + " CRT · " + kind + "\n" + grade(s.score) + " · " + str.tostring(s.stack) + " TF" + (s.stack > 1 ? "s" : "")
+                label sg = label.new(bar_index, bull ? low : high, (bull ? "▲ BUY " : "▼ SELL ") + grade(s.score), style = bull ? label.style_label_up : label.style_label_down, color = cD, textcolor = color.white, size = size.small, tooltip = tx)
+                s.td := TradeDraw.new(sig = sg, r = s.bR, w = s.bW, t1 = s.lT1, hits = array.new<label>())
+                array.push(tds, s.td)
+            s.status := "in trade @ " + str.tostring(s.entry, format.mintick) + " (" + kind + ")"
+            if not na(s.bZ)
+                box.set_right(s.bZ, time)
+                box.set_text(s.bZ, (bull ? "BUY " : "SELL ") + kind + " zone ✓ entered")
+                s.bZ := na
+            if alEntry
+                alert((bull ? "BUY " : "SELL ") + syminfo.ticker + " " + timeframe.period + " @ " + str.tostring(s.entry, format.mintick) + " · " + kind + " · SL " + str.tostring(s.sl, format.mintick) + " · TP1 " + str.tostring(s.tp1, format.mintick) + " · TP2 " + str.tostring(s.tp2, format.mintick) + " · " + tfn + " CRT · score " + str.tostring(s.score) + "/3 " + grade(s.score), alert.freq_once_per_bar_close)
+    ok
+
+runSetup(Setup s, bool allowed) =>
+    bool bull    = s.isBull
+    bool entered = false
+    string dirTx = bull ? "BUY" : "SELL"
+    string brkTx = bull ? "breakout + retest" : "breakdown + retest"
+    string bncTx = bull ? "demand bounce" : "supply rejection"
+
+    // 1. new sweep → start or upgrade a setup
+    int idx = chartOK and allowed ? newSweepIdx(bull) : -1
+    if idx >= 0
+        if s.state == 0
+            s.ext       := bull ? low : high
+            s.sweepBar  := bar_index
+            s.sweepTime := time
+            s.pz        := na
+            s.bz        := na
+            s.htfOk     := false
+            s.tp1Hit    := false
+            s.tp2Hit    := false
+            setTarget(s, idx)
+            s.stack     := countStack(bull)
+            if waitClose
+                s.state  := 1
+                s.status := "swept · waiting for " + array.get(tfs, idx).name + " close back inside"
+            else
+                s.state  := 2
+                s.armBar := bar_index
+                s.status := "swept · watching " + zTF + "m zones"
+            if alSweep
+                alert(syminfo.ticker + " " + timeframe.period + " · " + array.get(tfs, idx).name + (bull ? " low" : " high") + " swept · " + dirTx + " setup forming", alert.freq_once_per_bar_close)
+        else if s.state == 1
+            if idx > s.tfIdx
+                setTarget(s, idx)
+                s.status := "swept · waiting for " + array.get(tfs, idx).name + " close back inside"
+            s.stack := math.max(s.stack, countStack(bull))
+        else if s.state <= 4
+            s.stack := math.max(s.stack, countStack(bull))
+
+    // 2. manage a setup that has not entered yet
+    if s.state >= 1 and s.state <= 4
+        if s.state == 1 and (bull ? low < s.ext : high > s.ext)
+            s.ext := bull ? low : high
+        s.inZone := extInZone(bull ? dem : sup, s.ext)
+        s.score  := 1 + (s.inZone ? 1 : 0) + (benUse and (bull ? benBull : not benBull) ? 1 : 0)
+
+        // bias: the swept HTF candle must close back inside its range
+        TF t = array.get(tfs, s.tfIdx)
+        if t.newC and not s.htfChecked and bar_index > s.sweepBar
+            s.htfChecked := true
+            s.htfOk      := bull ? t.lastClose >= s.lvl : t.lastClose <= s.lvl
+            if not s.htfOk
+                cancel(s, t.name + " closed beyond the sweep → no bias")
+            else if s.state == 1
+                s.state  := 2
+                s.armBar := bar_index
+                s.status := (bull ? "BUY" : "SELL") + " bias confirmed · watching " + zTF + "m zones"
+
+        if s.state >= 2 and bar_index - s.armBar > maxBars
+            cancel(s, "no entry in " + str.tostring(maxBars) + " bars")
+        if s.state > 0 and (bull ? high >= s.far : low <= s.far)
+            cancel(s, "target reached before entry")
+
+        // 3a. watching: breakout of an opposing zone, or bounce on a same-side zone
+        if s.state == 2
+            Zone cz = crossedZone(bull ? sup : dem, bull)
+            if not na(cz)
+                s.pz       := cz
+                s.bz       := na
+                s.state    := 3
+                s.breakBar := bar_index
+                s.status   := "zone broken · waiting for retest"
+            else
+                if na(s.bz)
+                    Zone tz = touchedZone(bull ? dem : sup, bull)
+                    if not na(tz)
+                        s.bz    := tz
+                        s.bzBar := bar_index
+                if not na(s.bz)
+                    float bt = s.bz.top
+                    float bb = s.bz.bot
+                    if bull ? close < bb : close > bt
+                        s.bz := na
+                        s.status := "bounce failed · watching " + zTF + "m zones"
+                    else if bull ? close > bt : close < bb
+                        entered := doEntry(s, bt, bb, bncTx)
+                    else if bar_index - s.bzBar >= holdBars
+                        s.bz := na
+                    else
+                        s.status := "in " + (bull ? "demand" : "supply") + " zone · waiting for close back " + (bull ? "above" : "below")
+
+        // 3b. breakout path: retest, then hold
+        else if (s.state == 3 or s.state == 4) and bar_index > s.breakBar
+            float top = s.pz.top
+            float bot = s.pz.bot
+            bool brk  = bull ? close > top : close < bot
+            bool tch  = bull ? low <= top : high >= bot
+            bool fail = bull ? close < bot : close > top
+            if fail
+                s.state  := 2
+                s.pz     := na
+                s.status := "retest failed · watching " + zTF + "m zones"
+            else if s.state == 3 and tch
+                if brk
+                    entered := doEntry(s, top, bot, brkTx)
+                else
+                    s.state     := 4
+                    s.retestBar := bar_index
+                    s.status    := "retest · waiting for hold"
+            else if s.state == 4
+                if brk
+                    entered := doEntry(s, top, bot, brkTx)
+                else if bar_index - s.retestBar >= holdBars
+                    s.state  := 3
+                    s.status := "zone broken · waiting for retest"
+
+    // 4. manage an open trade
+    if s.state == 5 and bar_index > s.entryBar
+        if not na(s.bR)
+            box.set_right(s.bR, bar_index)
+            box.set_right(s.bW, bar_index)
+            line.set_x2(s.lT1, bar_index)
+        bool slHit = bull ? low <= s.sl : high >= s.sl
+        if slHit
+            hitLabel(s, s.sl, "SL ✗", colSel)
+            s.state  := 0
+            s.status := "last trade: SL hit"
+            if alSL
+                alert(dirTx + " " + syminfo.ticker + " SL hit @ " + str.tostring(s.sl, format.mintick), alert.freq_once_per_bar_close)
+        else
+            if not s.tp1Hit and (bull ? high >= s.tp1 : low <= s.tp1)
+                s.tp1Hit := true
+                hitLabel(s, s.tp1, "TP1 ✓", colBuy)
+                if alTP
+                    alert(dirTx + " " + syminfo.ticker + " TP1 hit @ " + str.tostring(s.tp1, format.mintick), alert.freq_once_per_bar_close)
+            if not s.tp2Hit and (bull ? high >= s.tp2 : low <= s.tp2)
+                s.tp2Hit := true
+                hitLabel(s, s.tp2, "TP2 ✓", colBuy)
+                if alTP
+                    alert(dirTx + " " + syminfo.ticker + " TP2 hit @ " + str.tostring(s.tp2, format.mintick), alert.freq_once_per_bar_close)
+                if not useTP3
+                    s.state  := 0
+                    s.status := "last trade: TP2 hit"
+            if s.state == 5 and useTP3 and (bull ? high >= s.tp3 : low <= s.tp3)
+                hitLabel(s, s.tp3, "TP3 ✓", colBuy)
+                s.state  := 0
+                s.status := "last trade: TP3 hit"
+                if alTP
+                    alert(dirTx + " " + syminfo.ticker + " TP3 hit @ " + str.tostring(s.tp3, format.mintick), alert.freq_once_per_bar_close)
+            if s.state == 5 and bar_index - s.entryBar >= maxTrade
+                s.state  := 0
+                s.status := "last trade: timed out"
+
+    // 5. show the zone the entry will come from while the setup is live
+    Zone shown = s.state == 3 or s.state == 4 ? s.pz : s.state == 2 ? s.bz : na
+    if not na(shown)
+        string step = s.state == 3 ? "broken · next: price comes back into this zone" : s.state == 4 ? "retest · next: candle closes back " + (bull ? "above" : "below") + " → " + dirTx : "price in zone · next: candle closes back " + (bull ? "above" : "below") + " → " + dirTx
+        string tx = (bull ? "▲ BUY" : "▼ SELL") + " setup · " + (s.state == 2 ? bncTx : brkTx) + " · " + step
+        if na(s.bZ)
+            s.bZ := box.new(left = shown.lt, top = shown.top, right = time, bottom = shown.bot, xloc = xloc.bar_time, border_color = #ffb74d, border_style = line.style_dashed, border_width = 2, bgcolor = color.new(#ffb74d, 82), text = tx, text_size = size.small, text_color = #ffb74d, text_halign = text.align_left, text_valign = text.align_top)
+        else
+            box.set_lefttop(s.bZ, shown.lt, shown.top)
+            box.set_rightbottom(s.bZ, time, shown.bot)
+            box.set_text(s.bZ, tx)
+    else if not na(s.bZ)
+        box.delete(s.bZ)
+        s.bZ := na
+    if s.state != 5 and not na(s.td)
+        s.td.active := false
+    entered
+
+allowBuy  = sigMode != "Sell only"
+allowSell = sigMode != "Buy only"
+buySig  = barstate.isconfirmed ? runSetup(bullS, allowBuy)  : false
+sellSig = barstate.isconfirmed ? runSetup(bearS, allowSell) : false
+
+pruneTrades()
+
+alertcondition(buySig,  "CRT BUY (break + retest)",  "CRT BUY on {{ticker}} {{interval}} @ {{close}}")
+alertcondition(sellSig, "CRT SELL (break + retest)", "CRT SELL on {{ticker}} {{interval}} @ {{close}}")
+
+// ───────────────────────────── Dashboard ─────────────────────────────
+pos = tblPos == "Top right" ? position.top_right : tblPos == "Bottom right" ? position.bottom_right : tblPos == "Top left" ? position.top_left : position.bottom_left
+var table tb = na
+if barstate.isfirst and showTbl
+    tb := table.new(pos, 4, 16, bgcolor = color.new(#1e222d, 5), border_color = color.new(#363a45, 0), border_width = 1, frame_color = #363a45, frame_width = 1)
+
+cellT(int c, int r, string t, color tc) =>
+    table.cell(tb, c, r, t, text_color = tc, text_size = size.small, text_halign = text.align_left)
+
+stateTx(TF s) =>
+    string r = "off"
+    if s.on
+        r := s.bullSw and s.bearSw ? "both sides swept" : s.bullSw ? "▲ low swept" : s.bearSw ? "▼ high swept" : "inside · no sweep"
+    r
+
+stateCol(TF s) => not s.on ? color.gray : s.bullSw and not s.bearSw ? colBuy : s.bearSw and not s.bullSw ? colSel : color.silver
+
+setupCol(Setup s) => s.state == 5 ? (s.isBull ? colBuy : colSel) : s.state > 0 ? #ffb74d : color.gray
+
+// each TF gets its own label column right of price, so labels never stack
+lblX(TF s) => time + (4 + s.idx * 7) * timeframe.in_seconds() * 1000
+
+if barstate.islast
+    // keep CRT labels at the right edge
+    for s in tfs
+        if not na(s.bH)
+            label.set_x(s.bH, lblX(s))
+            label.set_x(s.bL, lblX(s))
+        if not na(s.bM)
+            label.set_x(s.bM, lblX(s))
+
+if barstate.islast and showTbl
+    table.clear(tb, 0, 0, 3, 15)
+    table.cell(tb, 0, 0, "MULTI-TIMEFRAME CRT", text_color = color.white, text_size = size.small)
+    table.merge_cells(tb, 0, 0, 3, 0)
+    cellT(0, 1, "TF", color.gray)
+    cellT(1, 1, "High", color.gray)
+    cellT(2, 1, "Low", color.gray)
+    cellT(3, 1, "State", color.gray)
+    int r = 2
+    for i = 3 to 0
+        TF s = array.get(tfs, i)
+        cellT(0, r, s.name, s.on ? s.col : color.gray)
+        cellT(1, r, s.on ? str.tostring(s.hi, format.mintick) : "–", color.silver)
+        cellT(2, r, s.on ? str.tostring(s.lo, format.mintick) : "–", color.silver)
+        cellT(3, r, stateTx(s), stateCol(s))
+        r += 1
+
+    // zones
+    int nd = array.size(dem)
+    int ns = array.size(sup)
+    cellT(0, r, zTF + "m zones", color.gray)
+    cellT(1, r, "demand " + str.tostring(nd) + " · supply " + str.tostring(ns), color.silver)
+    table.merge_cells(tb, 1, r, 3, r)
+    r += 1
+
+    // setups
+    cellT(0, r, "Buy setup", color.gray)
+    cellT(1, r, chartOK ? bullS.status : "chart TF must be 15m or lower", chartOK ? setupCol(bullS) : colSel)
+    table.merge_cells(tb, 1, r, 3, r)
+    r += 1
+    cellT(0, r, "Sell setup", color.gray)
+    cellT(1, r, chartOK ? bearS.status : "chart TF must be 15m or lower", chartOK ? setupCol(bearS) : colSel)
+    table.merge_cells(tb, 1, r, 3, r)
+    r += 1
+
+    // score of the most relevant setup
+    Setup act = bullS.state > 0 ? bullS : bearS.state > 0 ? bearS : na
+    cellT(0, r, "Score · stack", color.gray)
+    string scTx = na(act) ? "–" : str.tostring(act.score) + "/3 (" + grade(act.score) + ") · " + str.tostring(act.stack) + " TF · " + (act.inZone ? "sweep in zone ✓" : "sweep not in zone")
+    cellT(1, r, scTx, na(act) ? color.gray : #ffb74d)
+    table.merge_cells(tb, 1, r, 3, r)
+    r += 1
+
+    cellT(0, r, stName + " structure", color.gray)
+    cellT(1, r, stTr == 1 ? "UP ▲ (buys easier)" : stTr == -1 ? "DOWN ▼ (sells easier)" : "not clear yet", stTr == 1 ? colBuy : stTr == -1 ? colSel : color.gray)
+    table.merge_cells(tb, 1, r, 3, r)
+    r += 1
+
+    // Benner
+    if showBen
+        int y = year
+        string ph = (array.includes(arrA, y) ? "A panic " : "") + (array.includes(arrB, y) ? "B good times (sell) " : "") + (array.includes(arrC, y) ? "C hard times (buy) " : "")
+        ph := ph == "" ? "between phases · " : ph + "· "
+        cellT(0, r, "Benner " + str.tostring(y), color.gray)
+        cellT(1, r, ph + (benBull ? "bias bullish" : "bias bearish"), benBull ? colBuy : colSel)
+        table.merge_cells(tb, 1, r, 3, r)
+        r += 1
+        cellT(0, r, "Next C / A", color.gray)
+        cellT(1, r, str.tostring(nextGT(arrC, y)) + " buy  ·  " + str.tostring(nextGT(arrA, y)) + " panic", color.silver)
+        table.merge_cells(tb, 1, r, 3, r)

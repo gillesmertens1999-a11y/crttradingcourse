@@ -1,0 +1,36 @@
+{
+  "name": "crt-trading-course",
+  "version": "1.0.0",
+  "description": "Learn trading from zero: candles, structure, CRT sweeps, supply & demand, entries and risk, with a hands-on chart exam after every module.",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis portable --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.6.1",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "com.crt.tradingcourse",
+    "productName": "CRT Trading Course",
+    "files": [
+      "main.js",
+      "app/**/*"
+    ],
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    },
+    "portable": {
+      "artifactName": "${productName}-${version}-portable.exe"
+    }
+  }
+}
