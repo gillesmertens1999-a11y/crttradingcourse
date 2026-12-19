@@ -13,14 +13,13 @@ Pass an exam (70% right on the first try) to unlock the next module. Every retry
 
 ## Get the app
 
-1. Open the **Actions** tab of this repository.
-2. Click the latest green **Build Windows app** run.
-3. Under **Artifacts**, download **CRT-Trading-Course-Windows** and unzip it.
-4. Run the **Setup** `.exe` to install, or the **portable** `.exe` to run it without installing.
+1. Open the **Releases** page of this repository (right side of the main page).
+2. Open **Latest build**.
+3. Download **CRT Trading Course Setup ….exe** to install it, or the **portable** `.exe` to run it without installing.
 
 Windows may show a "Windows protected your PC" warning, because the app is not code-signed. Click **More info → Run anyway**.
 
-To publish a proper download on the **Releases** page, push a version tag:
+Every push to `main` builds the app again and updates **Latest build**. To make a fixed version, push a version tag:
 
 ```bash
 git tag v1.0.0

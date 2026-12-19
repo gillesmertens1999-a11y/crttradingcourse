@@ -28,6 +28,7 @@ g2 = "Supply & Demand"
 zTF       = input.timeframe("15", "Zone timeframe", group = g2, display = display.none)
 maxBase   = input.int(3, "Max base candles", minval = 1, maxval = 5, group = g2, display = display.none)
 bodyPct   = input.float(50, "Base candle max body (% of range)", minval = 10, maxval = 90, group = g2, display = display.none)
+baseMax   = input.float(1.0, "Base candle max size (× ATR) · keeps zones tight", minval = 0.3, step = 0.1, group = g2, display = display.none)
 impMult   = input.float(1.5, "Impulse strength (× ATR)", minval = 0.5, step = 0.1, group = g2, display = display.none)
 zShow     = input.int(1, "Zones shown each side (most recent valid)", minval = 1, maxval = 5, group = g2, display = display.none)
 zKeep     = input.int(10, "Zones remembered each side (backups)", minval = 1, maxval = 30, group = g2, display = display.none)
@@ -339,7 +340,7 @@ f_zones() =>
     for i = 2 to maxBase + 1
         float r = high[i] - low[i]
         float b = math.abs(close[i] - open[i])
-        if r > 0 and b <= r * bodyPct / 100
+        if r > 0 and b <= r * bodyPct / 100 and (na(a) or r <= baseMax * a)
             n    += 1
             bHi  := na(bHi)  ? high[i] : math.max(bHi, high[i])
             bLo  := na(bLo)  ? low[i]  : math.min(bLo, low[i])

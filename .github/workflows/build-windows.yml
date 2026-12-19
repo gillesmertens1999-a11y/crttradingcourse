@@ -26,14 +26,19 @@ jobs:
       - name: Build installer + portable .exe
         run: npm run dist
 
-      - name: Upload the .exe files
-        uses: actions/upload-artifact@v4
-        with:
-          name: CRT-Trading-Course-Windows
-          path: dist/*.exe
+      # The .exe files go on the Releases page (Actions artifact storage is not used).
+      - name: Move the "latest" tag to this commit
+        if: github.ref == 'refs/heads/main'
+        shell: bash
+        run: |
+          git tag -f latest
+          git push -f origin latest
 
-      - name: Attach to GitHub release (only for version tags like v1.0.0)
-        if: startsWith(github.ref, 'refs/tags/v')
+      - name: Put the .exe files on the Releases page
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || 'latest' }}
+          name: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || 'Latest build' }}
+          prerelease: ${{ !startsWith(github.ref, 'refs/tags/v') }}
+          body: Download the Setup .exe to install the app, or the portable .exe to run it without installing.
           files: dist/*.exe
