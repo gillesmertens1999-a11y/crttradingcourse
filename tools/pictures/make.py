@@ -14,6 +14,6 @@ def _save(self, path, *a, **k):
     k.pop("dpi", None); k["format"] = "svg"
     _orig(self, "svg/" + RENAME.get(name, name) + ".svg", *a, **k)
 Figure.savefig = _save
-for f in ["course_imgs.py", "course_imgs2.py", "course_imgs3.py", "course_imgs4.py", "course_imgs5.py", "explain.py"]:
+for f in ["course_imgs.py", "course_imgs2.py", "course_imgs3.py", "course_imgs4.py", "course_imgs5.py", "course_imgs6.py", "explain.py"]:
     exec(open(f).read(), {"__name__": "__main__", "__file__": os.path.abspath(f)})
 subprocess.run(["node", "build_pics.cjs", "svg", "../../app/pictures.js"], check=True)

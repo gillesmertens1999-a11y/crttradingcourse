@@ -3,23 +3,29 @@
 // practice mode, daily challenge, journal, trading plan, glossary and the update banner.
 // Everything is saved on this computer (localStorage).
 (function () {
-  const L = window.LESSONS, E1 = window.EXAMS, E2 = window.EXAMS2, FX = window.FEATURES;
+  const L = window.LESSONS, E1 = window.EXAMS, E2 = window.EXAMS2, E3 = window.EXAMS3, FX = window.FEATURES;
   const LEVELS = [
     { n: 1, t: 'Beginner', mods: [
       { id: 'basics', t: 'Basics', s: 'Buy & sell, candles, timeframes', lessons: [0, 1, 2], exam: () => E1.basics() },
+      { id: 'orders', t: 'Order types', s: 'Market, limit, stop · spread & slippage', lessons: [35, 36], exam: () => E3.ordersExam() },
       { id: 'candles', t: 'Candle types', s: 'Doji, hammer, engulfing, stars', lessons: [17, 18, 19, 20], exam: () => E2.candlesExam() },
       { id: 'structure', t: 'Market structure', s: 'Up, down, sideways, breaks', lessons: [3, 4], exam: () => E1.structure() }] },
     { n: 2, t: 'Intermediate', mods: [
       { id: 'range', t: 'Stops & the CRT range', s: 'Where stops hide · high, low, 50%', lessons: [5, 6], exam: () => E1.rangeExam() },
       { id: 'sweep', t: 'Sweep & bias', s: 'Stop hunts and which way to trade', lessons: [7, 8], exam: () => E1.sweepExam() },
+      { id: 'crtlevels', t: 'Which CRT level matters', s: '1D > 4H > 1H > 30m · levels as walls', lessons: [37, 38], exam: () => E3.levelsExam() },
       { id: 'zones', t: 'Supply & demand', s: 'Floors and ceilings', lessons: [9], exam: () => E1.zonesExam() },
       { id: 'entries', t: 'Entries', s: 'Bounce · breakout + retest', lessons: [10, 11], exam: () => E1.entriesExam() }] },
     { n: 3, t: 'Advanced', mods: [
       { id: 'sessions', t: 'Sessions & timing', s: 'Asia, London, New York', lessons: [21, 22, 23], exam: () => E2.sessionsExam() },
       { id: 'topdown', t: 'Top-down', s: '1D → 4H → 15m → 5m', lessons: [24, 25], exam: () => E2.topdownExam() },
-      { id: 'risk', t: 'Risk & the plan', s: 'Stop, targets, R, grades, rules', lessons: [12, 13, 14, 15, 16], exam: () => E1.riskExam() }] },
+      { id: 'dxy', t: 'The dollar (DXY)', s: 'Gold and EUR/USD against the dollar', lessons: [39, 40], exam: () => E3.dxyExam() },
+      { id: 'risk', t: 'Risk & the plan', s: 'Stop, targets, R, grades, rules', lessons: [12, 13, 14, 15, 16], exam: () => E1.riskExam() },
+      { id: 'futures', t: 'Futures basics', s: 'Contracts, ticks, size, rollover', lessons: [41, 42], exam: () => E3.futuresExam() },
+      { id: 'manage', t: 'Trade management', s: 'Partials, breakeven, closing early', lessons: [43, 44], exam: () => E3.manageExam() }] },
     { n: 4, t: 'Pro', mods: [
       { id: 'psych', t: 'Psychology & journal', s: 'Fear, greed, FOMO, revenge', lessons: [26, 27], exam: () => E2.psychExam() },
+      { id: 'drawdown', t: 'Drawdown maths', s: 'Why small losses matter so much', lessons: [45, 46], exam: () => E3.drawdownExam() },
       { id: 'news', t: 'News events', s: 'CPI, NFP, FOMC', lessons: [28, 29], exam: () => E2.newsExam() },
       { id: 'plan', t: 'Your trading plan', s: 'Your own rules on one page', lessons: [30, 31], exam: () => E2.planExam() },
       { id: 'prop', t: 'Prop firm rules', s: 'Daily loss limit, drawdown, passing', lessons: [32, 33, 34], exam: () => E2.propExam() },
@@ -204,7 +210,7 @@
   }
 
   // "5,000", "$5000", "2,5" and "2.5" all read as numbers
-  const readNum = raw => { let x = String(raw).replace(/[$€\s]/g, ''); x = /^-?\d{1,3}([.,]\d{3})+$/.test(x) ? x.replace(/[.,]/g, '') : x.replace(',', '.'); return x === '' ? NaN : Number(x); };
+  const readNum = raw => { let x = String(raw).replace(/[$€%R\s]/gi, ''); x = /^-?\d{1,3}([.,]\d{3})+$/.test(x) ? x.replace(/[.,]/g, '') : x.replace(',', '.'); return x === '' ? NaN : Number(x); };
 
   // ---------------------------------------------------------------- lessons
   function lesson(id, li) {
