@@ -85,81 +85,119 @@
     for (const b of BADGES) if (!P.badges[b.id] && b.test(P)) { P.badges[b.id] = today(); save(); toast(`${b.i} Badge unlocked: <b>${b.t}</b>`, 'badge'); }
   }
 
-  // ---------------------------------------------------------------- top bar
-  const topEl = document.getElementById('top');
-  function top() {
-    const r = rankOf(P.xp), next = RANKS[r + 1], cur = RANKS[r];
-    const pct = next ? Math.round((P.xp - cur.xp) / (next.xp - cur.xp) * 100) : 100;
-    const nb = Object.keys(P.badges).length;
-    topEl.innerHTML = `<div class="rank"><span class="rk">${cur.t}</span><span class="xpnum">${P.xp} XP</span></div>
-      <div class="xpbar" title="${next ? (next.xp - P.xp) + ' XP to ' + next.t : 'Max rank'}"><i style="width:${pct}%"></i></div>
-      <div class="xpnext">${next ? `${next.xp - P.xp} XP to <b>${next.t}</b>` : 'Max rank reached'}</div>
-      <button class="chip" data-go="daily">🔥 ${streakNow()} day${streakNow() === 1 ? '' : 's'}</button>
-      <button class="chip" data-go="profile">🏅 ${nb}/${BADGES.length}</button>`;
-  }
-  topEl.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) go(b.dataset.go); });
-
-  // ---------------------------------------------------------------- sidebar
+  // ---------------------------------------------------------------- top bar (hubs) + sub-tab pills
+  const HUBS = [['home', 'Home'], ['course', 'Course'], ['train', 'Practice'], ['tools', 'Tools'], ['profile', 'Profile']];
   let active = 'home';
-  function side() {
-    const lv = LEVELS.map(l => {
-      const done = l.mods.filter(m => passed(m.id)).length;
-      return `<div class="lvl"><span>Level ${l.n} · ${l.t}</span><small>${done}/${l.mods.length}</small></div>` + l.mods.map(m => {
-        const i = midx(m.id), d = passed(m.id), u = unlocked(i);
-        return `<button class="mod ${d ? 'done' : ''} ${active === m.id ? 'on' : ''}" data-mod="${m.id}" ${u ? '' : 'disabled'}>
-          <span class="dot">${d ? '✓' : u ? i + 1 : '🔒'}</span><span>${m.t}<small>${d ? 'Passed · ' + P.passed[m.id].score + '/' + P.passed[m.id].total : m.s}</small></span></button>`;
-      }).join('');
-    }).join('');
-    const dailyDone = P.daily.last === today();
-    const tools = [['practice', '🎯', 'Practice mode', `${P.practice.n} trades`], ['daily', '📅', 'Daily challenge', dailyDone ? 'Done today ✓' : 'New chart today'],
-      ['journal', '📓', 'Journal', `${P.journal.length} entries`], ['planpage', '🗺️', 'My plan', P.plan ? 'Saved ✓' : 'Not written yet'],
-      ['glossary', '📖', 'Glossary', 'Every word explained'], ['profile', '🏅', 'Profile & badges', `${Object.keys(P.badges).length} badges`]];
-    document.getElementById('mods').innerHTML = `<button class="mod home ${active === 'home' ? 'on' : ''}" data-go="home"><span class="dot">⌂</span><span>Home</span></button>` + lv +
-      `<div class="lvl"><span>Tools</span></div>` + tools.map(([id, ic, t, s]) => `<button class="mod tool ${active === id ? 'on' : ''}" data-go="${id}"><span class="dot">${ic}</span><span>${t}<small>${s}</small></span></button>`).join('');
+  const hubOf = r => r === 'home' ? 'home' : r === 'profile' ? 'profile' : ['practice', 'daily'].includes(r) ? 'train' : ['journal', 'planpage', 'glossary'].includes(r) ? 'tools' : 'course';
+  const levelOf = r => /^level\d$/.test(r) ? +r.slice(5) : ((MODS[midx(r)] || {}).level || 1);
+  const levelOpen = n => { const l = LEVELS[n - 1]; return unlocked(midx(l.mods[0].id)); };
+  function subsFor(h) {
+    if (h === 'course') return LEVELS.map(l => [`level${l.n}`, `Level ${l.n} · ${l.t}`, levelOpen(l.n)]);
+    if (h === 'train') return [['practice', 'Practice mode', true], ['daily', 'Daily challenge', true]];
+    if (h === 'tools') return [['journal', 'Journal', true], ['planpage', 'My plan', true], ['glossary', 'Glossary', true]];
+    if (h === 'profile') return [['profile', 'Profile & badges', true]];
+    return [['home', 'Overview', true]];
   }
-  document.getElementById('mods').addEventListener('click', e => {
-    const b = e.target.closest('button'); if (!b || b.disabled) return;
-    if (b.dataset.mod) openModule(b.dataset.mod); else go(b.dataset.go);
+  function nav() {
+    const h = hubOf(active), cur = h === 'course' ? `level${levelOf(active)}` : active;
+    document.getElementById('hubs').innerHTML = HUBS.map(([id, t]) => `<button data-hub="${id}" class="${id === h ? 'on' : ''}">${t}</button>`).join('');
+    document.getElementById('subs').innerHTML = subsFor(h).map(([id, t, ok]) => `<button data-go="${id}" class="${id === cur ? 'on' : ''}" ${ok ? '' : 'disabled'}>${ok ? '' : '🔒 '}${t}</button>`).join('');
+    const r = rankOf(P.xp), next = RANKS[r + 1];
+    const info = h === 'course' ? `${Object.keys(P.passed).length} of ${MODS.length} modules passed` : h === 'train' ? `🔥 ${streakNow()}-day streak · ${P.practice.n} practice trades` : next ? `${next.xp - P.xp} XP to ${next.t}` : 'Max rank';
+    document.getElementById('subinfo').textContent = info;
+    document.getElementById('me').innerHTML = `<button class="chip" data-go="profile"><span class="av">${RANKS[r].t[0]}</span>${RANKS[r].t} <small>${P.xp} XP</small></button>`;
+  }
+  const side = nav, top = nav;
+  const hubHome = { home: 'home', course: null, train: 'practice', tools: 'journal', profile: 'profile' };
+  document.getElementById('hubs').addEventListener('click', e => {
+    const b = e.target.closest('[data-hub]'); if (!b) return;
+    if (b.dataset.hub === 'course') { const i = MODS.findIndex((m, k) => unlocked(k) && !passed(m.id)); go('level' + (i === -1 ? 4 : MODS[i].level)); }
+    else go(hubHome[b.dataset.hub]);
   });
+  document.getElementById('subs').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b && !b.disabled) go(b.dataset.go); });
+  document.getElementById('me').addEventListener('click', () => go('profile'));
   const reset = document.getElementById('reset');
   let armed = false;
   reset.addEventListener('click', () => {
     if (!armed) { armed = true; reset.textContent = 'Click again to reset everything'; setTimeout(() => { armed = false; reset.textContent = 'Reset progress'; }, 3000); return; }
     P = fresh(); save(); armed = false; reset.textContent = 'Reset progress'; go('home');
   });
+  // light / dark theme (dark is the default)
+  const themeBtn = document.getElementById('themeBtn');
+  function setTheme(t) { document.documentElement.dataset.theme = t; themeBtn.textContent = t === 'dark' ? '☀' : '☾'; try { localStorage.setItem('crt-theme', t); } catch { /* ignore */ } if (window.__chart) window.__chart.draw(); }
+  setTheme((() => { try { return localStorage.getItem('crt-theme') || 'dark'; } catch { return 'dark'; } })());
+  themeBtn.onclick = () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
 
   const view = document.getElementById('view');
   function go(where) {
     active = where;
-    ({ home, practice, daily, journal, planpage, glossary, profile }[where] || home)();
+    if (/^level\d$/.test(where)) levelPage(+where.slice(5));
+    else ({ home, practice, daily, journal, planpage, glossary, profile }[where] || home)();
     side(); top(); view.scrollTop = 0;
   }
   function openModule(id) { const m = MODS[midx(id)]; active = id; m.lessons.length ? lesson(id, 0) : examIntro(id); side(); top(); }
 
-  // ---------------------------------------------------------------- home
+  // ---------------------------------------------------------------- home (dashboard)
   function home() {
-    const nextI = MODS.findIndex((m, i) => unlocked(i) && !passed(m.id));
+    const nextI = MODS.findIndex((m, i) => unlocked(i) && !passed(m.id)), nm = MODS[nextI];
     const started = Object.keys(P.lessons).length || Object.keys(P.passed).length;
-    view.innerHTML = `<div class="kicker">Learn trading from zero</div><h1>CRT Trading Course</h1>
-      <p class="lead">4 levels, ${MODS.length} modules. Each module has short lessons with pictures, then an exam on a chart where you do it yourself. Pass an exam (70%) to unlock the next module. Earn XP for everything you do and climb from Rookie to Master.</p>
-      <div class="row"><button class="btn" id="goNext">${nextI === -1 ? 'All modules done ✓ Practise more' : started ? 'Continue: ' + MODS[nextI].t : 'Start: ' + MODS[0].t}</button>
-      <button class="btn sec" data-go="daily">📅 Daily challenge${P.daily.last === today() ? ' ✓' : ''}</button><button class="btn sec" data-go="practice">🎯 Practice mode</button></div>
-      ${LEVELS.map(l => `<h3 class="lvlh">Level ${l.n} · ${l.t}</h3><div class="grid">${l.mods.map(m => { const i = midx(m.id); return `<button class="tile" data-mod="${m.id}" ${unlocked(i) ? '' : 'disabled'}><div class="n">Module ${i + 1}${passed(m.id) ? ' ✓' : unlocked(i) ? '' : ' 🔒'}</div><div><b>${m.t}</b></div><div class="s">${m.s}</div></button>`; }).join('')}</div>`).join('')}`;
-    view.querySelector('#goNext').onclick = () => nextI === -1 ? go('practice') : openModule(MODS[nextI].id);
+    const r = rankOf(P.xp), next = RANKS[r + 1], cur = RANKS[r];
+    const xpPct = next ? Math.round((P.xp - cur.xp) / (next.xp - cur.xp) * 100) : 100;
+    const lDone = nm ? nm.lessons.filter(i => P.lessons[i]).length : 0;
+    const dDone = P.daily.last === today(), dr = P.daily.results[today()];
+    const p = P.practice, exPct = p.steps ? Math.round(p.ok / p.steps * 100) : 0;
+    const passedN = Object.keys(P.passed).length;
+    const now = new Date(), monday = new Date(now); monday.setDate(now.getDate() - ((now.getDay() + 6) % 7));
+    const week = [...Array(7)].map((_, k) => { const d = new Date(monday); d.setDate(monday.getDate() + k); const s = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; return !!P.daily.results[s]; });
+    view.innerHTML = `
+      <div class="head"><div><div class="date">${now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short' })}</div><h1>${started ? 'Welcome back' : 'Welcome to the course'}</h1></div>
+        <div class="row"><button class="btn" data-go="practice">🎯 Practice</button><button class="btn gold" id="goNext">${nm ? (started ? 'Continue learning' : 'Start learning') : 'Practise more'}</button></div></div>
+      <div class="grid2">
+        <div class="card">${nm ? `<div class="kick">Continue<span>Level ${nm.level} · module ${nextI + 1} of ${MODS.length}</span></div>
+          <h2 style="margin-top:12px">${nm.t}</h2><div class="mut">${nm.s}</div>
+          ${nm.lessons.length ? `<div class="bar"><i style="width:${Math.round(lDone / nm.lessons.length * 100)}%"></i></div><div class="mut">${lDone} of ${nm.lessons.length} lessons done · then the chart exam</div>` : '<div class="mut" style="margin-top:12px">The full setup, from bias to result.</div>'}
+          <div class="row" style="margin-top:16px"><button class="btn gold" data-mod="${nm.id}">${lDone ? 'Continue' : 'Start'} →</button><button class="link" data-go="level${nm.level}">See all of Level ${nm.level}</button></div>`
+        : `<div class="kick">Course complete</div><h2 style="margin-top:12px">You passed every module 🎉</h2><div class="mut">Keep sharp with practice and the daily challenge.</div>`}</div>
+        <div class="card gold"><div class="kick">Today's challenge</div>
+          <div class="kpi">${dDone ? `${dr ? dr.score : 0} of ${dr ? dr.total : 5} <small>steps right</small>` : 'New chart'}</div>
+          <div class="mut">${dDone ? 'Done for today. Come back tomorrow for a new chart.' : 'One full trade, one try. Keeps your streak alive.'}</div>
+          <div style="margin-top:16px"><button class="btn gold wide" data-go="daily">${dDone ? 'See result' : 'Start the challenge'}</button></div></div>
+      </div>
+      <div class="grid4" style="margin-top:18px">
+        <div class="card"><div class="kick">Rank</div><div class="kpi">${cur.t} <small>${P.xp} XP</small></div><div class="bar"><i style="width:${xpPct}%"></i></div><div class="mut">${next ? `${next.xp - P.xp} XP to ${next.t}` : 'Highest rank'}</div></div>
+        <div class="card"><div class="kick">Course</div><div class="kpi">${passedN} / ${MODS.length} <small>modules</small></div><div class="bar"><i style="width:${Math.round(passedN / MODS.length * 100)}%"></i></div><div class="mut">${Object.keys(P.lessons).length} of ${L.length} lessons done</div></div>
+        <div class="card"><div class="kick">Practice</div><div class="kpi">${p.n} <small>trades</small></div><div class="mut" style="margin-top:12px">${p.steps ? `${exPct}% steps right first try` : 'No practice trades yet'}</div></div>
+        <div class="card"><div class="kick">Daily streak</div><div class="kpi">${streakNow()} <small>day${streakNow() === 1 ? '' : 's'} in a row</small></div><div class="segs">${week.map(x => `<i class="${x ? 'on' : ''}"></i>`).join('')}</div><div class="mut">Mon to Sun · best ${P.daily.best}</div></div>
+      </div>
+      <h3 class="lvlh">Your levels</h3>
+      <div class="grid4">${LEVELS.map(l => { const d = l.mods.filter(m => passed(m.id)).length, open = levelOpen(l.n); return `<div class="card lvlcard" data-go="level${l.n}" ${open ? '' : 'style="opacity:.5"'}><div class="kick">Level ${l.n}${open ? '' : ' · 🔒'}</div><h3 style="margin:8px 0 2px">${l.t}</h3><div class="mut">${l.mods.map(m => m.t).join(' · ')}</div><div class="bar"><i style="width:${Math.round(d / l.mods.length * 100)}%"></i></div><div class="mut">${d} of ${l.mods.length} passed</div></div>`; }).join('')}</div>`;
+    view.querySelector('#goNext').onclick = () => nm ? openModule(nm.id) : go('practice');
     view.querySelectorAll('[data-mod]').forEach(t => t.onclick = () => openModule(t.dataset.mod));
-    view.querySelectorAll('[data-go]').forEach(t => t.onclick = () => go(t.dataset.go));
+    view.querySelectorAll('[data-go]').forEach(t => t.onclick = () => { if (!t.style.opacity) go(t.dataset.go); });
+  }
+
+  // ---------------------------------------------------------------- one level: its modules
+  function levelPage(n) {
+    const l = LEVELS[n - 1], d = l.mods.filter(m => passed(m.id)).length;
+    view.innerHTML = `<div class="head"><div><div class="kick">Level ${n}</div><h1>${l.t}</h1><div class="mut">${d} of ${l.mods.length} modules passed</div></div></div>
+      <div class="mlist">${l.mods.map(m => { const i = midx(m.id), ok = passed(m.id), u = unlocked(i), nextUp = u && !ok;
+        return `<button class="mrow ${ok ? 'done' : ''}" data-mod="${m.id}" ${u ? '' : 'disabled'}><span class="n">${ok ? '✓' : u ? i + 1 : '🔒'}</span>
+          <span><div class="t">${m.t}</div><div class="s">${m.s}</div></span>
+          <span class="s">${m.lessons.length ? m.lessons.length + ' lesson' + (m.lessons.length > 1 ? 's' : '') + ' · exam' : 'exam'}</span>
+          <span class="pill ${ok ? 'ok' : nextUp ? 'go' : ''}">${ok ? `Passed ${P.passed[m.id].score}/${P.passed[m.id].total}` : nextUp ? 'Up next' : 'Locked'}</span></button>`; }).join('')}</div>`;
+    view.querySelectorAll('[data-mod]').forEach(b => b.onclick = () => openModule(b.dataset.mod));
   }
 
   // ---------------------------------------------------------------- lessons
   function lesson(id, li) {
     active = id;
     const m = MODS[midx(id)], idx = m.lessons[li], l = L[idx], last = li === m.lessons.length - 1;
-    view.innerHTML = `<div class="kicker">Level ${m.level} · ${m.t} · lesson ${li + 1} of ${m.lessons.length}</div>
-      <article class="lesson">${l.img.map(s => `<img src="img/${s}" alt="">`).join('')}
+    view.innerHTML = `<div class="kick">Level ${m.level} · ${m.t} · lesson ${li + 1} of ${m.lessons.length}</div>
+      <article class="card lesson">${l.img.map(s => `<img src="img/${s}" alt="">`).join('')}
       <div class="body"><h2>${l.t}</h2><ul>${l.pts.map(p => `<li>${p}</li>`).join('')}</ul>
       <p class="mem"><span>Remember:</span> ${l.mem}</p>
       <h3>Quick check: ${l.q}</h3><div class="opts">${l.o.map((o, k) => `<button data-k="${k}">${o}</button>`).join('')}</div><div class="fb" id="fb"></div></div></article>
-      <div class="row spread nav"><button class="btn sec" id="back">← Back</button><button class="btn" id="next">${last ? 'Start the exam →' : 'Next lesson →'}</button></div>`;
+      <div class="row spread nav"><button class="btn" id="back">← Back</button><button class="btn gold" id="next">${last ? 'Start the exam →' : 'Next lesson →'}</button></div>`;
     view.scrollTop = 0;
     let tried = false;
     view.querySelector('.opts').onclick = e => {
@@ -181,9 +219,9 @@
   function examIntro(id) {
     active = id;
     const m = MODS[midx(id)], ex = m.exam(), scored = ex.tasks.filter(t => t.kind !== 'show').length;
-    view.innerHTML = `<div class="kicker">Level ${m.level} · ${m.t}</div><h1>${ex.title}</h1>
+    view.innerHTML = `<div class="kick">Level ${m.level} · ${m.t}</div><h1>${ex.title}</h1>
       <p class="lead">${ex.intro}</p><p class="lead">${scored} tasks. You pass with ${Math.ceil(scored * 0.7)} right on the first try. You can always try again, and after 2 wrong tries you can press “Show me”.</p>
-      <div class="row"><button class="btn" id="start">Start the exam</button>${m.lessons.length ? '<button class="btn sec" id="rev">Review the lessons</button>' : ''}</div>`;
+      <div class="row"><button class="btn gold" id="start">Start the exam</button>${m.lessons.length ? '<button class="btn" id="rev">Review the lessons</button>' : ''}</div>`;
     view.querySelector('#start').onclick = () => runExam(ex, moduleFinish(m));
     const rv = view.querySelector('#rev'); if (rv) rv.onclick = () => lesson(id, 0);
   }
@@ -198,7 +236,7 @@
       const i = midx(m.id), nxt = MODS[i + 1];
       return {
         html: `<div class="q">${pass ? (nxt ? '✓ Passed! The next module is unlocked.' : '🎉 You passed the final exam. You know the whole setup now.') : `Not yet: you need ${need} right on the first try. Read the lessons again and retry. Each retry has new charts.`}</div>
-          <div class="row">${pass && nxt ? '<button class="btn" id="nm">Next module →</button>' : ''}<button class="btn sec" id="again">Try again</button><button class="btn sec" id="hm">Home</button></div>`,
+          <div class="row">${pass && nxt ? '<button class="btn gold" id="nm">Next module →</button>' : ''}<button class="btn" id="again">Try again</button><button class="btn" id="hm">Home</button></div>`,
         bind: panel => {
           const nm = panel.querySelector('#nm'); if (nm) nm.onclick = () => openModule(nxt.id);
           panel.querySelector('#again').onclick = () => runExam(m.exam(), moduleFinish(m));
@@ -272,11 +310,11 @@
       if (t.kind === 'candle') ctl = '<div class="hint">👆 Click a candle on the chart.</div>';
       if (t.kind === 'price') ctl = '<div class="hint">👆 Click on the chart at the right price. The line under your mouse shows the price.</div>';
       if (t.kind === 'box') ctl = '<div class="hint">👆 Click and hold, drag a box on the chart, then let go. You can draw it again.</div>';
-      if (t.kind === 'number') ctl = '<div class="row"><input class="num" id="numIn" type="number" step="0.1" inputmode="decimal"><button class="btn" id="numGo">Check</button></div>';
-      if (t.kind === 'replay') ctl = `<div class="row"><button class="btn sec" id="nc">Next candle ▶</button></div><div class="row"><button class="btn buy" id="pb">BUY now</button><button class="btn sell" id="ps">SELL now</button></div><div class="hint">Press “Next candle” to move forward one candle at a time.</div>`;
+      if (t.kind === 'number') ctl = '<div class="row"><input class="num" id="numIn" type="number" step="0.1" inputmode="decimal"><button class="btn gold" id="numGo">Check</button></div>';
+      if (t.kind === 'replay') ctl = `<div class="row"><button class="btn" id="nc">Next candle ▶</button></div><div class="row"><button class="btn buy" id="pb">BUY now</button><button class="btn sell" id="ps">SELL now</button></div><div class="hint">Press “Next candle” to move forward one candle at a time.</div>`;
       if (t.kind === 'show') ctl = `<div class="q">${t.text(S)}</div>`;
-      panel.innerHTML = `${dots()}<div class="kicker">${ex.title} · task ${k + 1} of ${ex.tasks.length}</div><div class="q">${q}</div>${ctl}
-        <div class="fb" id="fb"></div><div class="row"><button class="btn sec" id="show" hidden>Show me</button><button class="btn" id="nextT" hidden>${k === ex.tasks.length - 1 ? 'See my result →' : 'Next task →'}</button></div>`;
+      panel.innerHTML = `${dots()}<div class="kick">${ex.title} · task ${k + 1} of ${ex.tasks.length}</div><div class="q">${q}</div>${ctl}
+        <div class="fb" id="fb"></div><div class="row"><button class="btn" id="show" hidden>Show me</button><button class="btn gold" id="nextT" hidden>${k === ex.tasks.length - 1 ? 'See my result →' : 'Next task →'}</button></div>`;
       panel.querySelector('#nextT').onclick = nextTask;
       panel.querySelector('#show').onclick = showMe;
       if (t.kind === 'choice') panel.querySelector('.opts').onclick = e => {
@@ -320,7 +358,7 @@
       const score = scored.filter(([, r]) => r === 'ok').length, total = scored.length;
       chart.mode = null;
       const out = finish(score, total, S);
-      panel.innerHTML = `${dots()}<div class="kicker">${ex.title}</div><div class="score">${score} / ${total}</div>${out.html}`;
+      panel.innerHTML = `${dots()}<div class="kick">${ex.title}</div><div class="score">${score} / ${total}</div>${out.html}`;
       out.bind(panel);
       top();
     }
@@ -330,11 +368,11 @@
   // ---------------------------------------------------------------- practice mode
   function practice() {
     const p = P.practice, wr = p.n ? Math.round(p.wins / p.n * 100) : 0, ex = p.steps ? Math.round(p.ok / p.steps * 100) : 0;
-    view.innerHTML = `<div class="kicker">Tools</div><h1>🎯 Practice mode</h1>
+    view.innerHTML = `<div class="kick">Tools</div><h1>🎯 Practice mode</h1>
       <p class="lead">Endless random charts. Each one is a full trade: read the bias, draw the zone, time the entry, place your stop and target, and see what happens. Buys and sells, always a new chart.</p>
       <div class="stats"><div><b>${p.n}</b><span>trades</span></div><div><b>${ex}%</b><span>steps right first try</span></div><div><b>${wr}%</b><span>win rate</span></div><div><b>${p.R >= 0 ? '+' : ''}${p.R.toFixed(1)}R</b><span>total</span></div></div>
       <p class="hint">Practice charts end randomly in a win or a loss, so the win rate here is luck. What counts is “steps right first try”: that is your execution.</p>
-      <div class="row"><button class="btn" id="pgo">Start a practice trade</button></div>`;
+      <div class="row"><button class="btn gold" id="pgo">Start a practice trade</button></div>`;
     view.querySelector('#pgo').onclick = startPractice;
   }
   function startPractice() {
@@ -345,7 +383,7 @@
       return {
         html: `<div class="q">Execution: <b>${score}/${total}</b> steps right first try. Result: <b>${(S.R || 0) >= 0 ? '+' : ''}${(S.R || 0).toFixed(1)}R</b>.</div>
           <div class="hint">All practice: ${p.n} trades · ${Math.round(p.ok / p.steps * 100)}% steps right · total ${p.R >= 0 ? '+' : ''}${p.R.toFixed(1)}R</div>
-          <div class="row"><button class="btn" id="again">Next practice trade →</button><button class="btn sec" id="hm">Practice stats</button></div>`,
+          <div class="row"><button class="btn gold" id="again">Next practice trade →</button><button class="btn" id="hm">Practice stats</button></div>`,
         bind: panel => { panel.querySelector('#again').onclick = startPractice; panel.querySelector('#hm').onclick = () => go('practice'); }
       };
     });
@@ -354,11 +392,11 @@
   // ---------------------------------------------------------------- daily challenge
   function daily() {
     const t = today(), doneToday = P.daily.last === t, r = P.daily.results[t];
-    view.innerHTML = `<div class="kicker">Tools</div><h1>📅 Daily challenge</h1>
+    view.innerHTML = `<div class="kick">Tools</div><h1>📅 Daily challenge</h1>
       <p class="lead">One new chart every day: the same full-trade puzzle for today, one try. Do it every day to build your streak.</p>
       <div class="stats"><div><b>🔥 ${streakNow()}</b><span>day streak</span></div><div><b>${P.daily.best}</b><span>best streak</span></div><div><b>${Object.keys(P.daily.results).length}</b><span>days done</span></div></div>
-      ${doneToday ? `<p class="q">✓ Today is done: <b>${r ? r.score + '/' + r.total : ''}</b> steps right${r ? `, ${r.R >= 0 ? '+' : ''}${r.R.toFixed(1)}R` : ''}. Come back tomorrow for a new chart.</p><div class="row"><button class="btn sec" id="pr">Practise in the meantime</button></div>`
-        : `<div class="row"><button class="btn" id="dgo">Start today's challenge</button></div>`}`;
+      ${doneToday ? `<p class="q">✓ Today is done: <b>${r ? r.score + '/' + r.total : ''}</b> steps right${r ? `, ${r.R >= 0 ? '+' : ''}${r.R.toFixed(1)}R` : ''}. Come back tomorrow for a new chart.</p><div class="row"><button class="btn" id="pr">Practise in the meantime</button></div>`
+        : `<div class="row"><button class="btn gold" id="dgo">Start today's challenge</button></div>`}`;
     const b = view.querySelector('#dgo'); if (b) b.onclick = startDaily;
     const pr = view.querySelector('#pr'); if (pr) pr.onclick = () => go('practice');
   }
@@ -373,7 +411,7 @@
       }
       return {
         html: `<div class="q">🔥 Streak: <b>${P.daily.streak} day${P.daily.streak === 1 ? '' : 's'}</b>. Come back tomorrow for a new chart.</div>
-          <div class="row"><button class="btn" id="again">Practise more →</button><button class="btn sec" id="hm">Home</button></div>`,
+          <div class="row"><button class="btn gold" id="again">Practise more →</button><button class="btn" id="hm">Home</button></div>`,
         bind: panel => { panel.querySelector('#again').onclick = () => go('practice'); panel.querySelector('#hm').onclick = () => go('home'); }
       };
     });
@@ -382,7 +420,7 @@
   // ---------------------------------------------------------------- journal
   function journal() {
     const j = P.journal, n = j.length, wins = j.filter(e => e.r > 0).length, tot = j.reduce((a, e) => a + (+e.r || 0), 0);
-    view.innerHTML = `<div class="kicker">Tools</div><h1>📓 Journal</h1>
+    view.innerHTML = `<div class="kick">Tools</div><h1>📓 Journal</h1>
       <p class="lead">Write down every real (or demo) trade: why you took it and how you felt. Read it back every week.</p>
       <div class="stats"><div><b>${n}</b><span>entries</span></div><div><b>${n ? Math.round(wins / n * 100) : 0}%</b><span>win rate</span></div><div><b>${tot >= 0 ? '+' : ''}${tot.toFixed(1)}R</b><span>total</span></div></div>
       <form id="jf" class="form">
@@ -393,7 +431,7 @@
         <label>Result (R)<input name="r" type="number" step="0.1" placeholder="e.g. 2.5 or -1" required></label>
         <label>Feeling<select name="feel"><option>calm</option><option>scared</option><option>rushed</option><option>angry</option><option>excited</option></select></label>
         <label class="wide">Why I took it / what I learned<textarea name="note" rows="2" placeholder="e.g. 4H low swept, closed back inside, demand bounce. Followed my plan."></textarea></label>
-        <button class="btn" type="submit">Save entry</button>
+        <button class="btn gold" type="submit">Save entry</button>
       </form>
       <div class="jlist">${j.slice().reverse().map((e, k) => `<div class="jrow"><span>${esc(e.date)}</span><span>${esc(e.market)}</span><span>${esc(e.side)}</span><span>${esc(e.grade)}</span>
         <span class="${e.r > 0 ? 'pos' : e.r < 0 ? 'neg' : ''}">${e.r > 0 ? '+' : ''}${(+e.r).toFixed(1)}R</span><span class="${['angry', 'rushed'].includes(e.feel) ? 'neg' : ''}">${esc(e.feel)}</span><span class="note">${esc(e.note)}</span>
@@ -417,10 +455,10 @@
     ['news', 'News rule', 'e.g. no new trades 30 min before / after red news'], ['after', 'After every trade I…', 'e.g. write it in the journal']];
   function planpage() {
     const p = P.plan || {};
-    view.innerHTML = `<div class="kicker">Tools</div><h1>🗺️ My trading plan</h1>
+    view.innerHTML = `<div class="kick">Tools</div><h1>🗺️ My trading plan</h1>
       <p class="lead">Your own rules, written with a calm head. Read them before every session. If a trade breaks your plan, you skip it.</p>
       <form id="pf" class="form plan">${PLAN.map(([k, t, ph]) => `<label class="wide">${t}<input name="${k}" value="${esc(p[k] || '')}" placeholder="${esc(ph)}"></label>`).join('')}
-      <div class="row"><button class="btn" type="submit">Save my plan</button><button class="btn sec" type="button" id="pp">Print</button><span class="fb ok" id="pfb"></span></div></form>`;
+      <div class="row"><button class="btn gold" type="submit">Save my plan</button><button class="btn" type="button" id="pp">Print</button><span class="fb ok" id="pfb"></span></div></form>`;
     view.querySelector('#pf').onsubmit = e => {
       e.preventDefault();
       const f = new FormData(e.target), first = !P.plan; P.plan = {};
@@ -433,7 +471,7 @@
 
   // ---------------------------------------------------------------- glossary
   function glossary() {
-    view.innerHTML = `<div class="kicker">Tools</div><h1>📖 Glossary</h1>
+    view.innerHTML = `<div class="kick">Tools</div><h1>📖 Glossary</h1>
       <input id="gq" class="search" type="search" placeholder="Search a word…" autocomplete="off">
       <dl class="gl" id="gl"></dl>`;
     const draw = q => { q = q.trim().toLowerCase(); view.querySelector('#gl').innerHTML = window.GLOSSARY.filter(([w, d]) => !q || w.toLowerCase().includes(q) || d.toLowerCase().includes(q)).map(([w, d]) => `<div><dt>${esc(w)}</dt><dd>${esc(d)}</dd></div>`).join('') || '<p class="hint">No word found.</p>'; };
@@ -443,7 +481,7 @@
   // ---------------------------------------------------------------- profile & badges
   function profile() {
     const r = rankOf(P.xp), next = RANKS[r + 1];
-    view.innerHTML = `<div class="kicker">Tools</div><h1>🏅 Profile & badges</h1>
+    view.innerHTML = `<div class="kick">Tools</div><h1>🏅 Profile & badges</h1>
       <div class="stats"><div><b>${RANKS[r].t}</b><span>rank</span></div><div><b>${P.xp}</b><span>XP${next ? ' · ' + (next.xp - P.xp) + ' to ' + next.t : ''}</span></div>
       <div><b>${Object.keys(P.passed).length}/${MODS.length}</b><span>modules passed</span></div><div><b>${Object.keys(P.lessons).length}/${L.length}</b><span>lessons done</span></div></div>
       <h3 class="lvlh">Ranks</h3><div class="ranks">${RANKS.map((k, i) => `<span class="${i <= r ? 'got' : ''}">${k.t}<small>${k.xp} XP</small></span>`).join('')}</div>
@@ -458,7 +496,7 @@
     window.updater.onStatus(s => {
       if (s.state === 'available') { upd.hidden = false; upd.innerHTML = `⬇️ Downloading update ${esc(s.version || '')}…`; }
       if (s.state === 'progress') { upd.hidden = false; upd.innerHTML = `⬇️ Downloading update… ${Math.round(s.percent || 0)}%`; }
-      if (s.state === 'downloaded') { upd.hidden = false; upd.innerHTML = `✅ Update ${esc(s.version || '')} is ready. <button class="btn" id="updGo">Restart & update</button> <button class="btn sec" id="updLater">Later</button>`;
+      if (s.state === 'downloaded') { upd.hidden = false; upd.innerHTML = `✅ Update ${esc(s.version || '')} is ready. <button class="btn gold" id="updGo">Restart & update</button> <button class="btn" id="updLater">Later</button>`;
         upd.querySelector('#updGo').onclick = () => window.updater.install(); upd.querySelector('#updLater').onclick = () => { upd.hidden = true; }; }
       if (s.state === 'error') upd.hidden = true;
     });

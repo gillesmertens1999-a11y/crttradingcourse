@@ -109,6 +109,12 @@
     draw() {
       const g = this.ctx, W = this.W, H = this.H;
       if (!W) return;
+      // colours follow the light / dark theme
+      const cs = getComputedStyle(document.documentElement), light = document.documentElement.dataset.theme === 'light';
+      const v = (k, d) => (cs.getPropertyValue(k).trim() || d);
+      C.bg = v('--chart-bg', '#131722'); C.grid = v('--chart-grid', '#1e222d'); C.text = v('--chart-text', '#9aa1b1');
+      C.cross = light ? 'rgba(0,0,0,0.35)' : 'rgba(255,255,255,0.35)'; C.user = light ? '#121212' : '#ffffff';
+      const col = c => (light && /^#f{3,6}$/i.test(c) ? '#121212' : c);
       g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
       const [lo, hi] = this.range();
       // grid + price scale
@@ -151,12 +157,12 @@
       const taken = []; // label spots already used, so labels at the same price sit side by side
       for (const l of [...this.lines, ...this.userLines]) {
         const yy = this.y(l.price);
-        g.strokeStyle = l.color; g.lineWidth = l.width || 2; g.setLineDash(l.dash ? [7, 5] : []);
+        g.strokeStyle = col(l.color); g.lineWidth = l.width || 2; g.setLineDash(l.dash ? [7, 5] : []);
         g.beginPath(); g.moveTo(l.i0 != null ? this.x(l.i0) : this.pad.l, yy); g.lineTo(W - this.pad.r, yy); g.stroke(); g.setLineDash([]);
         if (l.label) {
           let xr = W - this.pad.r - 6;
           for (const t of taken) if (Math.abs(t.y - yy) < 20) xr = Math.min(xr, t.x0 - 6);
-          taken.push({ y: yy, x0: tagAt(g, xr, yy, l.label, l.color, 'right') });
+          taken.push({ y: yy, x0: tagAt(g, xr, yy, l.label, col(l.color), 'right') });
         }
       }
       // marks
@@ -171,19 +177,19 @@
       // student box
       if (this.userBox) {
         const b = this.userBox, x0 = this.x(b.i0) - this.cw() / 2, x1 = this.x(b.i1) + this.cw() / 2;
-        g.fillStyle = 'rgba(255,255,255,0.12)'; g.fillRect(x0, this.y(b.top), x1 - x0, this.y(b.bot) - this.y(b.top));
+        g.fillStyle = light ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.12)'; g.fillRect(x0, this.y(b.top), x1 - x0, this.y(b.bot) - this.y(b.top));
         g.strokeStyle = C.user; g.lineWidth = 2; g.setLineDash([5, 4]); g.strokeRect(x0, this.y(b.top), x1 - x0, this.y(b.bot) - this.y(b.top)); g.setLineDash([]);
       }
       // ownership watermark
       g.font = '12px Figtree, system-ui, sans-serif'; g.fillStyle = 'rgba(154,161,177,0.35)'; g.textBaseline = 'alphabetic';
       g.fillText('CRT Trading Course™ · © MrtnsTrades', this.pad.l + 10, H - this.pad.b - 8); g.textBaseline = 'middle';
-      if (this.title) { g.font = 'bold 22px Figtree, system-ui, sans-serif'; g.fillStyle = 'rgba(255,183,77,0.9)'; g.textBaseline = 'top'; g.fillText(this.title, this.pad.l + 12, this.pad.t + 6); g.textBaseline = 'middle'; }
+      if (this.title) { g.font = 'bold 22px Figtree, system-ui, sans-serif'; g.fillStyle = light ? '#8A6A1F' : '#D4AF54'; g.textBaseline = 'top'; g.fillText(this.title, this.pad.l + 12, this.pad.t + 6); g.textBaseline = 'middle'; }
       // crosshair
       if (this.mouse && this.mode) {
         const m = this.mouse;
         g.strokeStyle = C.cross; g.lineWidth = 1; g.setLineDash([4, 4]);
         g.beginPath(); g.moveTo(this.pad.l, m.y); g.lineTo(W - this.pad.r, m.y); g.moveTo(m.x, this.pad.t); g.lineTo(m.x, H - this.pad.b); g.stroke(); g.setLineDash([]);
-        tagAt(g, W - this.pad.r + 2, m.y, this.p(m.y).toFixed(2), '#434651', 'left');
+        tagAt(g, W - this.pad.r + 2, m.y, this.p(m.y).toFixed(2), light ? '#555D6B' : '#434651', 'left');
       }
     }
   }
