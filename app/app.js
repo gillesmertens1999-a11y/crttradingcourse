@@ -206,11 +206,12 @@
     active = id;
     const m = MODS[midx(id)], idx = m.lessons[li], l = L[idx], last = li === m.lessons.length - 1;
     view.innerHTML = `<div class="kick">Level ${m.level} · ${m.t} · lesson ${li + 1} of ${m.lessons.length}</div>
-      <article class="card lesson">${l.img.map(s => `<img src="img/${s}" alt="">`).join('')}
+      <article class="card lesson">${l.img.map(s => `<div class="pic" data-no-i18n data-pic="${s}"></div>`).join('')}
       <div class="body"><h2>${l.t}</h2><ul>${l.pts.map(p => `<li>${p}</li>`).join('')}</ul>
       <p class="mem"><span>Remember:</span> ${l.mem}</p>
       <h3>Quick check: ${l.q}</h3><div class="opts">${l.o.map((o, k) => `<button data-k="${k}">${o}</button>`).join('')}</div><div class="fb" id="fb"></div></div></article>
       <div class="row spread nav"><button class="btn" id="back">← Back</button><button class="btn gold" id="next">${last ? 'Start the exam →' : 'Next lesson →'}</button></div>`;
+    window.showPics(view);
     view.scrollTop = 0;
     let tried = false;
     view.querySelector('.opts').onclick = e => {

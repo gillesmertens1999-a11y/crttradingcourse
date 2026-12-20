@@ -113,7 +113,8 @@ h3 { font-size: 17px; margin: 18px 0 8px; font-weight: 600; }
 
 /* ---- lesson */
 .lesson { max-width: 1040px; overflow: hidden; padding: 0; }
-.lesson img { display: block; width: 100%; height: auto; border-bottom: 1px solid var(--border); background: #131722; }
+.lesson img, .lesson .pic { display: block; width: 100%; height: auto; border-bottom: 1px solid var(--border); background: #131722; }
+.lesson .pic svg { display: block; width: 100%; height: auto; }
 .lesson .body { padding: 22px 26px 26px; }
 .lesson ul { padding-left: 20px; max-width: 76ch; }
 .lesson li { margin: 7px 0; }
