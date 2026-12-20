@@ -1,12 +1,17 @@
 {
   "name": "crt-trading-course",
-  "version": "1.0.1",
-  "description": "Learn trading from zero: candles, structure, CRT sweeps, supply & demand, entries and risk, with a hands-on chart exam after every module.",
+  "version": "1.1.0",
+  "description": "CRT Trading Course™ by MrtnsTrades: learn trading from zero in 4 levels, with chart exams, practice mode and a daily challenge.",
+  "author": "MrtnsTrades",
+  "license": "UNLICENSED",
   "main": "main.js",
   "private": true,
   "scripts": {
     "start": "electron .",
     "dist": "electron-builder --win nsis portable --publish never"
+  },
+  "dependencies": {
+    "electron-updater": "6.8.11"
   },
   "devDependencies": {
     "electron": "45.6.1",
@@ -17,7 +22,9 @@
     "productName": "CRT Trading Course",
     "files": [
       "main.js",
-      "app/**/*"
+      "preload.js",
+      "app/**/*",
+      "LICENSE"
     ],
     "win": {
       "target": [
@@ -27,10 +34,20 @@
     },
     "nsis": {
       "oneClick": false,
-      "allowToChangeInstallationDirectory": true
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "CRT-Trading-Course-Setup-${version}.${ext}",
+      "license": "LICENSE"
     },
     "portable": {
-      "artifactName": "${productName}-${version}-portable.exe"
-    }
+      "artifactName": "CRT-Trading-Course-${version}-portable.${ext}"
+    },
+    "copyright": "© 2026 MrtnsTrades. All rights reserved.",
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "gillesmertens1999-a11y",
+        "repo": "crttradingcourse"
+      }
+    ]
   }
 }

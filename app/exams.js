@@ -1,3 +1,4 @@
+// © 2026 MrtnsTrades · CRT Trading Course™ · All rights reserved. See LICENSE.
 // Chart exams. Each exam() call builds fresh charts (new random noise), so retakes differ.
 // Task kinds:
 //   choice  – pick an answer            {options, answer, why}

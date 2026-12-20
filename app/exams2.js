@@ -1,3 +1,4 @@
+// © 2026 MrtnsTrades · CRT Trading Course™ · All rights reserved. See LICENSE.
 // New exams (candles, sessions, top-down, psychology, news, plan) + the practice-trade generator.
 (function () {
   const { rng, walk, K, fix, chain, zoneOf, boxCheck, small, ok, no } = window.EXH;

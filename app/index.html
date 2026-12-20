@@ -1,23 +1,34 @@
 <!DOCTYPE html>
+<!-- © 2026 MrtnsTrades · CRT Trading Course™ · All rights reserved. See LICENSE. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'">
-<title>CRT Trading Course</title>
+<meta name="author" content="MrtnsTrades">
+<title>CRT Trading Course™ by MrtnsTrades</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <aside id="side">
-  <div class="brand">CRT Trading Course</div>
+  <div class="brand">CRT Trading Course™</div>
   <nav id="mods"></nav>
   <button id="reset" class="ghost">Reset progress</button>
+  <div id="ver" class="ver"></div>
+  <div id="tm" class="tm">© 2026 MrtnsTrades · CRT Trading Course™<br>All rights reserved</div>
 </aside>
-<main id="view"></main>
+<main id="main">
+  <div id="upd" class="upd" hidden></div>
+  <header id="top"></header>
+  <section id="view"></section>
+</main>
+<div id="toasts"></div>
 <script src="lessons.js"></script>
+<script src="glossary.js"></script>
 <script src="chart.js"></script>
 <script src="exams.js"></script>
 <script src="exams2.js"></script>
+<script src="brand.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

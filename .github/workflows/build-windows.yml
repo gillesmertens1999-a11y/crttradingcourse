@@ -1,9 +1,9 @@
+# © 2026 MrtnsTrades · CRT Trading Course™ · All rights reserved. See LICENSE.
 name: Build Windows app
 
 on:
   push:
     branches: [main]
-    tags: ['v*']
   workflow_dispatch:
 
 permissions:
@@ -26,26 +26,24 @@ jobs:
       - name: Build installer + portable .exe
         run: npm run dist
 
-      # The .exe files go on the Releases page (Actions artifact storage is not used).
-      - name: Move the "latest" tag to this commit
-        if: github.ref == 'refs/heads/main'
+      - name: Read the app version
+        id: ver
         shell: bash
-        run: |
-          git tag -f latest
-          git push -f origin latest
+        run: echo "v=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
 
-      - name: Remove the old "Latest build" release (so old .exe files don't pile up)
-        if: github.ref == 'refs/heads/main'
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh release delete latest --yes || true
-
-      - name: Put the .exe files on the Releases page
+      # One release per version (v1.1.0, v1.2.0, …). The installed app's auto-updater reads
+      # latest.yml from the newest release, so the version in package.json must go up for an update.
+      - name: Publish the release (installer, portable, and the update files)
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || 'latest' }}
-          name: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || 'Latest build' }}
-          prerelease: ${{ !startsWith(github.ref, 'refs/tags/v') }}
-          body: Download the Setup .exe to install the app, or the portable .exe to run it without installing.
-          files: dist/*.exe
+          tag_name: v${{ steps.ver.outputs.v }}
+          name: CRT Trading Course ${{ steps.ver.outputs.v }}
+          make_latest: true
+          body: |
+            **Install:** download `CRT-Trading-Course-Setup-${{ steps.ver.outputs.v }}.exe` and run it. The installed app updates itself from now on.
+            **No install:** the `portable` .exe runs directly, but it does not update itself.
+            © 2026 MrtnsTrades · CRT Trading Course™ · All rights reserved.
+          files: |
+            dist/*.exe
+            dist/*.blockmap
+            dist/latest.yml

@@ -1,3 +1,4 @@
+// © 2026 MrtnsTrades · CRT Trading Course™ · All rights reserved. See LICENSE.
 // Lesson content (same as the web course). img = files in app/img
 window.LESSONS = [
  {t:"What is trading?", img:["01_buy_sell.png"], pts:[

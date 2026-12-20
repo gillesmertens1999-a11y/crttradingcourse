@@ -1,33 +1,32 @@
-# CRT Trading Course (Windows app)
+# CRT Trading Course™ (Windows app)
 
-Learn trading from zero, step by step: candles, market structure, stop hunts and the CRT range, sweeps and bias, supply & demand zones, entries, and risk.
+© 2026 MrtnsTrades. All rights reserved. See [LICENSE](LICENSE).
 
-The course has **8 modules**. Each module has short lessons with pictures, then a **chart exam** where you do it yourself:
+Learn trading from zero, step by step, in **4 levels and 14 modules**: basics, candle types, market structure, stop hunts and the CRT range, sweeps and bias, supply & demand, entries, sessions & timing, top-down analysis, risk, psychology & journaling, news events, your own trading plan, and a final exam.
 
-- click candles and price levels
-- drag boxes over supply and demand zones
-- replay a chart candle by candle and press **BUY** or **SELL** at the right moment
-- place your own stop and targets
+Every module has short lessons with pictures, then a **chart exam** where you do it yourself: click candles and price levels, drag boxes over zones, replay a chart candle by candle and press **BUY** or **SELL** at the right moment, and place your own stop and targets. Every wrong answer explains why it is wrong.
 
-Pass an exam (70% right on the first try) to unlock the next module. Every retry shows new charts. Progress is saved on your computer.
+Also in the app:
+
+- **XP, ranks and badges**: climb from Rookie to Master
+- **Practice mode**: endless random charts, full trades, your own execution stats
+- **Daily challenge**: one new chart a day, with a streak
+- **Journal**, **My trading plan** and a **Glossary** of every trading word
+- **Auto-update**: the installed app updates itself
+
+Progress is saved on your computer.
 
 ## Get the app
 
-1. Open the **Releases** page of this repository (right side of the main page).
-2. Open **Latest build**.
-3. Download **CRT Trading Course Setup ….exe** to install it, or the **portable** `.exe` to run it without installing.
+1. Open the **Releases** page of this repository and pick the newest version.
+2. Download **CRT-Trading-Course-Setup-x.y.z.exe** and run it.
+3. That's it: the installed app checks for updates by itself and asks you to restart when a new version is ready.
 
-Windows may show a "Windows protected your PC" warning, because the app is not code-signed. Click **More info → Run anyway**.
+The **portable** `.exe` runs without installing, but it can't update itself.
 
-Every push to `main` builds the app again and updates **Latest build**. To make a fixed version, push a version tag:
+Windows may show a "Windows protected your PC" warning the first time, because the app is not code-signed. Click **More info → Run anyway**.
 
-```bash
-git tag v1.0.0
-```
-
-```bash
-git push origin v1.0.0
-```
+**New version:** raise `"version"` in `package.json` (for example 1.1.0 → 1.2.0) and push to `main`. GitHub builds it, publishes release `v1.2.0`, and every installed app updates.
 
 ## Run from the source code
 
@@ -51,10 +50,14 @@ npm run dist
 
 | Path | What it is |
 |---|---|
-| `main.js` | Electron start file: opens the app window |
+| `main.js` | Electron start file: opens the app window and runs the auto-updater |
+| `preload.js` | Safe bridge for update status between Electron and the app screen |
 | `app/index.html`, `app/style.css` | The app's screens |
-| `app/app.js` | Modules, lessons, exam player, saved progress |
-| `app/lessons.js` | Lesson text (17 lessons) |
+| `app/app.js` | Levels, modules, lessons, exam player, XP and badges, practice, daily challenge, journal, plan, glossary |
+| `app/exams2.js` | The newer exams and the practice / daily trade generator |
+| `app/glossary.js` | Glossary words |
+| `app/brand.js` | Keeps the ownership notice visible |
+| `app/lessons.js` | Lesson text (32 lessons) |
 | `app/exams.js` | The 8 chart exams |
 | `app/chart.js` | The small candlestick chart used in the exams |
 | `app/img/` | Lesson pictures |

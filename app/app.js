@@ -1,70 +1,167 @@
-// Course app: modules → lessons → chart exam. Progress is saved on this computer (localStorage).
+// © 2026 MrtnsTrades · CRT Trading Course™ · All rights reserved. See LICENSE.
+// Course app: 4 levels → modules → lessons → chart exam, plus XP, ranks, badges,
+// practice mode, daily challenge, journal, trading plan, glossary and the update banner.
+// Everything is saved on this computer (localStorage).
 (function () {
-  const L = window.LESSONS;
-  const MODULES = [
-    { t: 'Basics', s: 'Buy & sell, candles, timeframes', lessons: [0, 1, 2], exam: 'basics' },
-    { t: 'Market structure', s: 'Up, down, sideways, breaks', lessons: [3, 4], exam: 'structure' },
-    { t: 'Stops & the CRT range', s: 'Where stops hide · high, low, 50%', lessons: [5, 6], exam: 'rangeExam' },
-    { t: 'Sweep & bias', s: 'Stop hunts and which way to trade', lessons: [7, 8], exam: 'sweepExam' },
-    { t: 'Supply & demand', s: 'Floors and ceilings', lessons: [9], exam: 'zonesExam' },
-    { t: 'Entries', s: 'Bounce · breakout + retest', lessons: [10, 11], exam: 'entriesExam' },
-    { t: 'Risk & the plan', s: 'Stop, targets, R, grades, rules', lessons: [12, 13, 14, 15, 16], exam: 'riskExam' },
-    { t: 'Final exam', s: 'The full setup, start to finish', lessons: [], exam: 'finalExam' }
+  const L = window.LESSONS, E1 = window.EXAMS, E2 = window.EXAMS2;
+  const LEVELS = [
+    { n: 1, t: 'Beginner', mods: [
+      { id: 'basics', t: 'Basics', s: 'Buy & sell, candles, timeframes', lessons: [0, 1, 2], exam: () => E1.basics() },
+      { id: 'candles', t: 'Candle types', s: 'Doji, hammer, engulfing, stars', lessons: [17, 18, 19, 20], exam: () => E2.candlesExam() },
+      { id: 'structure', t: 'Market structure', s: 'Up, down, sideways, breaks', lessons: [3, 4], exam: () => E1.structure() }] },
+    { n: 2, t: 'Intermediate', mods: [
+      { id: 'range', t: 'Stops & the CRT range', s: 'Where stops hide · high, low, 50%', lessons: [5, 6], exam: () => E1.rangeExam() },
+      { id: 'sweep', t: 'Sweep & bias', s: 'Stop hunts and which way to trade', lessons: [7, 8], exam: () => E1.sweepExam() },
+      { id: 'zones', t: 'Supply & demand', s: 'Floors and ceilings', lessons: [9], exam: () => E1.zonesExam() },
+      { id: 'entries', t: 'Entries', s: 'Bounce · breakout + retest', lessons: [10, 11], exam: () => E1.entriesExam() }] },
+    { n: 3, t: 'Advanced', mods: [
+      { id: 'sessions', t: 'Sessions & timing', s: 'Asia, London, New York', lessons: [21, 22, 23], exam: () => E2.sessionsExam() },
+      { id: 'topdown', t: 'Top-down', s: '1D → 4H → 15m → 5m', lessons: [24, 25], exam: () => E2.topdownExam() },
+      { id: 'risk', t: 'Risk & the plan', s: 'Stop, targets, R, grades, rules', lessons: [12, 13, 14, 15, 16], exam: () => E1.riskExam() }] },
+    { n: 4, t: 'Pro', mods: [
+      { id: 'psych', t: 'Psychology & journal', s: 'Fear, greed, FOMO, revenge', lessons: [26, 27], exam: () => E2.psychExam() },
+      { id: 'news', t: 'News events', s: 'CPI, NFP, FOMC', lessons: [28, 29], exam: () => E2.newsExam() },
+      { id: 'plan', t: 'Your trading plan', s: 'Your own rules on one page', lessons: [30, 31], exam: () => E2.planExam() },
+      { id: 'final', t: 'Final exam', s: 'The full setup, start to finish', lessons: [], exam: () => E1.finalExam() }] }
   ];
-  const KEY = 'crt-course-progress-v1';
-  let P = load();
-  const view = document.getElementById('view');
-  let active = null; // {mi} currently open module
+  const MODS = LEVELS.flatMap(l => l.mods.map(m => ({ ...m, level: l.n })));
+  const RANKS = [{ xp: 0, t: 'Rookie' }, { xp: 250, t: 'Apprentice' }, { xp: 700, t: 'Trader' }, { xp: 1400, t: 'Pro' }, { xp: 2500, t: 'Master' }];
+  const BADGES = [
+    { id: 'first', i: '👣', t: 'First steps', d: 'Finish your first lesson', test: P => Object.keys(P.lessons).length >= 1 },
+    { id: 'exam1', i: '📝', t: 'Exam passed', d: 'Pass your first exam', test: P => Object.keys(P.passed).length >= 1 },
+    { id: 'perfect', i: '💯', t: 'Perfect score', d: 'Get every task right on the first try in an exam', test: P => Object.values(P.passed).some(x => x.score === x.total) },
+    ...LEVELS.map(l => ({ id: 'level' + l.n, i: ['🥉', '🥈', '🥇', '🏆'][l.n - 1], t: `Level ${l.n} complete`, d: `Pass every module of Level ${l.n} · ${l.t}`, test: P => l.mods.every(m => P.passed[m.id]) })),
+    { id: 'prac10', i: '🎯', t: 'Practice 10', d: 'Finish 10 practice trades', test: P => P.practice.n >= 10 },
+    { id: 'prac50', i: '🧠', t: 'Practice 50', d: 'Finish 50 practice trades', test: P => P.practice.n >= 50 },
+    { id: 'streak3', i: '🔥', t: '3-day streak', d: 'Do the daily challenge 3 days in a row', test: P => P.daily.best >= 3 },
+    { id: 'streak7', i: '⚡', t: '7-day streak', d: 'Do the daily challenge 7 days in a row', test: P => P.daily.best >= 7 },
+    { id: 'journal5', i: '📓', t: 'Journal habit', d: 'Write 5 journal entries', test: P => P.journal.length >= 5 },
+    { id: 'planner', i: '🗺️', t: 'Plan maker', d: 'Save your trading plan', test: P => !!P.plan },
+    { id: 'pro', i: '👑', t: 'Pro rank', d: 'Reach the Pro rank (1400 XP)', test: P => P.xp >= 1400 }
+  ];
 
-  function load() { try { return JSON.parse(localStorage.getItem(KEY)) || { passed: {} }; } catch { return { passed: {} }; } }
+  // ---------------------------------------------------------------- saved progress
+  const KEY = 'crt-course-progress-v2', OLD = 'crt-course-progress-v1';
+  const fresh = () => ({ passed: {}, xp: 0, lessons: {}, quiz: {}, badges: {}, practice: { n: 0, wins: 0, R: 0, steps: 0, ok: 0 }, daily: { last: null, streak: 0, best: 0, results: {} }, journal: [], journalXp: {}, plan: null });
+  function load() {
+    try {
+      const v2 = JSON.parse(localStorage.getItem(KEY));
+      if (v2) return Object.assign(fresh(), v2);
+      const v1 = JSON.parse(localStorage.getItem(OLD)); // progress from app version 1.0
+      const p = fresh();
+      if (v1 && v1.passed) {
+        const map = ['basics', 'structure', 'range', 'sweep', 'zones', 'entries', 'risk', 'final'];
+        for (const [k, v] of Object.entries(v1.passed)) if (map[k]) { p.passed[map[k]] = v; p.xp += 50 + 10 * v.score; }
+      }
+      return p;
+    } catch { return fresh(); }
+  }
+  let P = load();
   function save() { try { localStorage.setItem(KEY, JSON.stringify(P)); } catch { /* storage unavailable */ } }
-  const passed = mi => !!P.passed[mi];
-  const unlocked = mi => mi === 0 || passed(mi - 1);
+  const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+  const yesterday = () => { const d = new Date(); d.setDate(d.getDate() - 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+  const passed = id => !!P.passed[id];
+  const midx = id => MODS.findIndex(m => m.id === id);
+  const unlocked = i => i === 0 || passed(MODS[i - 1].id) || passed(MODS[i].id);
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const rankOf = xp => { let r = 0; RANKS.forEach((k, i) => { if (xp >= k.xp) r = i; }); return r; };
+  const streakNow = () => (P.daily.last === today() || P.daily.last === yesterday()) ? P.daily.streak : 0;
+
+  // ---------------------------------------------------------------- toasts, XP, badges
+  const toasts = document.getElementById('toasts');
+  function toast(html, cls = '') {
+    const t = document.createElement('div'); t.className = 'toast ' + cls; t.innerHTML = html; toasts.appendChild(t);
+    setTimeout(() => t.classList.add('out'), 3200); setTimeout(() => t.remove(), 3800);
+  }
+  function addXP(n, why) {
+    if (n <= 0) return;
+    const before = rankOf(P.xp); P.xp += n; save();
+    toast(`<b>+${n} XP</b> · ${esc(why)}`, 'xp');
+    const after = rankOf(P.xp);
+    if (after > before) toast(`🎉 New rank: <b>${RANKS[after].t}</b>`, 'rank');
+    checkBadges(); top();
+  }
+  function checkBadges() {
+    for (const b of BADGES) if (!P.badges[b.id] && b.test(P)) { P.badges[b.id] = today(); save(); toast(`${b.i} Badge unlocked: <b>${b.t}</b>`, 'badge'); }
+  }
+
+  // ---------------------------------------------------------------- top bar
+  const topEl = document.getElementById('top');
+  function top() {
+    const r = rankOf(P.xp), next = RANKS[r + 1], cur = RANKS[r];
+    const pct = next ? Math.round((P.xp - cur.xp) / (next.xp - cur.xp) * 100) : 100;
+    const nb = Object.keys(P.badges).length;
+    topEl.innerHTML = `<div class="rank"><span class="rk">${cur.t}</span><span class="xpnum">${P.xp} XP</span></div>
+      <div class="xpbar" title="${next ? (next.xp - P.xp) + ' XP to ' + next.t : 'Max rank'}"><i style="width:${pct}%"></i></div>
+      <div class="xpnext">${next ? `${next.xp - P.xp} XP to <b>${next.t}</b>` : 'Max rank reached'}</div>
+      <button class="chip" data-go="daily">🔥 ${streakNow()} day${streakNow() === 1 ? '' : 's'}</button>
+      <button class="chip" data-go="profile">🏅 ${nb}/${BADGES.length}</button>`;
+  }
+  topEl.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) go(b.dataset.go); });
 
   // ---------------------------------------------------------------- sidebar
+  let active = 'home';
   function side() {
-    document.getElementById('mods').innerHTML = MODULES.map((m, i) => {
-      const d = passed(i), u = unlocked(i);
-      return `<button class="mod ${d ? 'done' : ''} ${active && active.mi === i ? 'on' : ''}" data-mi="${i}" ${u ? '' : 'disabled'}>
-        <span class="dot">${d ? '✓' : u ? i + 1 : '🔒'}</span><span>${m.t}<small>${d ? 'Passed · ' + P.passed[i].score + '/' + P.passed[i].total : m.s}</small></span></button>`;
+    const lv = LEVELS.map(l => {
+      const done = l.mods.filter(m => passed(m.id)).length;
+      return `<div class="lvl"><span>Level ${l.n} · ${l.t}</span><small>${done}/${l.mods.length}</small></div>` + l.mods.map(m => {
+        const i = midx(m.id), d = passed(m.id), u = unlocked(i);
+        return `<button class="mod ${d ? 'done' : ''} ${active === m.id ? 'on' : ''}" data-mod="${m.id}" ${u ? '' : 'disabled'}>
+          <span class="dot">${d ? '✓' : u ? i + 1 : '🔒'}</span><span>${m.t}<small>${d ? 'Passed · ' + P.passed[m.id].score + '/' + P.passed[m.id].total : m.s}</small></span></button>`;
+      }).join('');
     }).join('');
+    const dailyDone = P.daily.last === today();
+    const tools = [['practice', '🎯', 'Practice mode', `${P.practice.n} trades`], ['daily', '📅', 'Daily challenge', dailyDone ? 'Done today ✓' : 'New chart today'],
+      ['journal', '📓', 'Journal', `${P.journal.length} entries`], ['planpage', '🗺️', 'My plan', P.plan ? 'Saved ✓' : 'Not written yet'],
+      ['glossary', '📖', 'Glossary', 'Every word explained'], ['profile', '🏅', 'Profile & badges', `${Object.keys(P.badges).length} badges`]];
+    document.getElementById('mods').innerHTML = `<button class="mod home ${active === 'home' ? 'on' : ''}" data-go="home"><span class="dot">⌂</span><span>Home</span></button>` + lv +
+      `<div class="lvl"><span>Tools</span></div>` + tools.map(([id, ic, t, s]) => `<button class="mod tool ${active === id ? 'on' : ''}" data-go="${id}"><span class="dot">${ic}</span><span>${t}<small>${s}</small></span></button>`).join('');
   }
   document.getElementById('mods').addEventListener('click', e => {
-    const b = e.target.closest('.mod'); if (!b || b.disabled) return;
-    const mi = +b.dataset.mi;
-    MODULES[mi].lessons.length ? lesson(mi, 0) : examIntro(mi);
+    const b = e.target.closest('button'); if (!b || b.disabled) return;
+    if (b.dataset.mod) openModule(b.dataset.mod); else go(b.dataset.go);
   });
   const reset = document.getElementById('reset');
   let armed = false;
   reset.addEventListener('click', () => {
-    if (!armed) { armed = true; reset.textContent = 'Click again to reset'; setTimeout(() => { armed = false; reset.textContent = 'Reset progress'; }, 3000); return; }
-    P = { passed: {} }; save(); armed = false; reset.textContent = 'Reset progress'; home();
+    if (!armed) { armed = true; reset.textContent = 'Click again to reset everything'; setTimeout(() => { armed = false; reset.textContent = 'Reset progress'; }, 3000); return; }
+    P = fresh(); save(); armed = false; reset.textContent = 'Reset progress'; go('home');
   });
+
+  const view = document.getElementById('view');
+  function go(where) {
+    active = where;
+    ({ home, practice, daily, journal, planpage, glossary, profile }[where] || home)();
+    side(); top(); view.scrollTop = 0;
+  }
+  function openModule(id) { const m = MODS[midx(id)]; active = id; m.lessons.length ? lesson(id, 0) : examIntro(id); side(); top(); }
 
   // ---------------------------------------------------------------- home
   function home() {
-    active = null; side();
-    const next = MODULES.findIndex((m, i) => unlocked(i) && !passed(i));
+    const nextI = MODS.findIndex((m, i) => unlocked(i) && !passed(m.id));
+    const started = Object.keys(P.lessons).length || Object.keys(P.passed).length;
     view.innerHTML = `<div class="kicker">Learn trading from zero</div><h1>CRT Trading Course</h1>
-      <p class="lead">8 modules. Each one has short lessons with pictures, then a small exam on a real-looking chart where you do it yourself: click candles, mark levels, draw zones, and press BUY or SELL at the right moment. Pass an exam (70%) to unlock the next module.</p>
-      <div class="row"><button class="btn" id="go">${next === -1 ? 'All done ✓ Review module 1' : next === 0 && !Object.keys(P.passed).length ? 'Start module 1' : 'Continue: module ' + (next + 1)}</button></div>
-      <div class="grid">${MODULES.map((m, i) => `<button class="tile" data-mi="${i}" ${unlocked(i) ? '' : 'disabled'}><div class="n">Module ${i + 1}${passed(i) ? ' ✓' : unlocked(i) ? '' : ' 🔒'}</div><div><b>${m.t}</b></div><div class="s">${m.s}</div></button>`).join('')}</div>`;
-    view.querySelector('#go').onclick = () => { const mi = next === -1 ? 0 : next; MODULES[mi].lessons.length ? lesson(mi, 0) : examIntro(mi); };
-    view.querySelectorAll('.tile').forEach(t => t.onclick = () => { const mi = +t.dataset.mi; MODULES[mi].lessons.length ? lesson(mi, 0) : examIntro(mi); });
+      <p class="lead">4 levels, ${MODS.length} modules. Each module has short lessons with pictures, then an exam on a chart where you do it yourself. Pass an exam (70%) to unlock the next module. Earn XP for everything you do and climb from Rookie to Master.</p>
+      <div class="row"><button class="btn" id="goNext">${nextI === -1 ? 'All modules done ✓ Practise more' : started ? 'Continue: ' + MODS[nextI].t : 'Start: ' + MODS[0].t}</button>
+      <button class="btn sec" data-go="daily">📅 Daily challenge${P.daily.last === today() ? ' ✓' : ''}</button><button class="btn sec" data-go="practice">🎯 Practice mode</button></div>
+      ${LEVELS.map(l => `<h3 class="lvlh">Level ${l.n} · ${l.t}</h3><div class="grid">${l.mods.map(m => { const i = midx(m.id); return `<button class="tile" data-mod="${m.id}" ${unlocked(i) ? '' : 'disabled'}><div class="n">Module ${i + 1}${passed(m.id) ? ' ✓' : unlocked(i) ? '' : ' 🔒'}</div><div><b>${m.t}</b></div><div class="s">${m.s}</div></button>`; }).join('')}</div>`).join('')}`;
+    view.querySelector('#goNext').onclick = () => nextI === -1 ? go('practice') : openModule(MODS[nextI].id);
+    view.querySelectorAll('[data-mod]').forEach(t => t.onclick = () => openModule(t.dataset.mod));
+    view.querySelectorAll('[data-go]').forEach(t => t.onclick = () => go(t.dataset.go));
   }
 
   // ---------------------------------------------------------------- lessons
-  function lesson(mi, li) {
-    active = { mi }; side();
-    const m = MODULES[mi], l = L[m.lessons[li]], last = li === m.lessons.length - 1;
-    view.innerHTML = `<div class="kicker">Module ${mi + 1}: ${m.t} · lesson ${li + 1} of ${m.lessons.length}</div>
+  function lesson(id, li) {
+    active = id;
+    const m = MODS[midx(id)], idx = m.lessons[li], l = L[idx], last = li === m.lessons.length - 1;
+    view.innerHTML = `<div class="kicker">Level ${m.level} · ${m.t} · lesson ${li + 1} of ${m.lessons.length}</div>
       <article class="lesson">${l.img.map(s => `<img src="img/${s}" alt="">`).join('')}
       <div class="body"><h2>${l.t}</h2><ul>${l.pts.map(p => `<li>${p}</li>`).join('')}</ul>
       <p class="mem"><span>Remember:</span> ${l.mem}</p>
       <h3>Quick check: ${l.q}</h3><div class="opts">${l.o.map((o, k) => `<button data-k="${k}">${o}</button>`).join('')}</div><div class="fb" id="fb"></div></div></article>
       <div class="row spread nav"><button class="btn sec" id="back">← Back</button><button class="btn" id="next">${last ? 'Start the exam →' : 'Next lesson →'}</button></div>`;
     view.scrollTop = 0;
+    let tried = false;
     view.querySelector('.opts').onclick = e => {
       const b = e.target.closest('button'); if (!b) return;
       const right = +b.dataset.k === l.a;
@@ -72,33 +169,57 @@
       b.className = right ? 'ok' : 'no';
       const fb = view.querySelector('#fb'); fb.className = 'fb ' + (right ? 'ok' : 'no');
       fb.textContent = right ? 'Correct. ' + l.why : `Not quite. The right answer is “${l.o[l.a]}”. ` + l.why;
+      if (right && !tried && !P.quiz[idx]) { P.quiz[idx] = true; save(); addXP(5, 'quiz right first try'); }
+      tried = true;
     };
-    view.querySelector('#back').onclick = () => li ? lesson(mi, li - 1) : home();
-    view.querySelector('#next').onclick = () => last ? examIntro(mi) : lesson(mi, li + 1);
+    const done = () => { if (!P.lessons[idx]) { P.lessons[idx] = true; save(); addXP(10, 'lesson finished'); } };
+    view.querySelector('#back').onclick = () => li ? lesson(id, li - 1) : go('home');
+    view.querySelector('#next').onclick = () => { done(); last ? examIntro(id) : lesson(id, li + 1); side(); };
   }
 
-  // ---------------------------------------------------------------- exam
-  function examIntro(mi) {
-    active = { mi }; side();
-    const ex = window.EXAMS[MODULES[mi].exam]();
-    const scored = ex.tasks.filter(t => t.kind !== 'show').length;
-    view.innerHTML = `<div class="kicker">Module ${mi + 1}: ${MODULES[mi].t}</div><h1>${ex.title}</h1>
+  // ---------------------------------------------------------------- exam intro
+  function examIntro(id) {
+    active = id;
+    const m = MODS[midx(id)], ex = m.exam(), scored = ex.tasks.filter(t => t.kind !== 'show').length;
+    view.innerHTML = `<div class="kicker">Level ${m.level} · ${m.t}</div><h1>${ex.title}</h1>
       <p class="lead">${ex.intro}</p><p class="lead">${scored} tasks. You pass with ${Math.ceil(scored * 0.7)} right on the first try. You can always try again, and after 2 wrong tries you can press “Show me”.</p>
-      <div class="row"><button class="btn" id="start">Start the exam</button>${MODULES[mi].lessons.length ? '<button class="btn sec" id="rev">Review the lessons</button>' : ''}</div>`;
-    view.querySelector('#start').onclick = () => runExam(mi, ex);
-    const rv = view.querySelector('#rev'); if (rv) rv.onclick = () => lesson(mi, 0);
+      <div class="row"><button class="btn" id="start">Start the exam</button>${m.lessons.length ? '<button class="btn sec" id="rev">Review the lessons</button>' : ''}</div>`;
+    view.querySelector('#start').onclick = () => runExam(ex, moduleFinish(m));
+    const rv = view.querySelector('#rev'); if (rv) rv.onclick = () => lesson(id, 0);
   }
 
-  function runExam(mi, ex) {
+  // what happens at the end of a module exam
+  function moduleFinish(m) {
+    return (score, total) => {
+      const need = Math.ceil(total * 0.7), pass = score >= need, first = !P.passed[m.id];
+      if (pass && (first || P.passed[m.id].score < score)) { P.passed[m.id] = { score, total }; save(); }
+      if (pass && first) addXP(50 + 10 * score, 'exam passed');
+      checkBadges(); side();
+      const i = midx(m.id), nxt = MODS[i + 1];
+      return {
+        html: `<div class="q">${pass ? (nxt ? '✓ Passed! The next module is unlocked.' : '🎉 You passed the final exam. You know the whole setup now.') : `Not yet: you need ${need} right on the first try. Read the lessons again and retry. Each retry has new charts.`}</div>
+          <div class="row">${pass && nxt ? '<button class="btn" id="nm">Next module →</button>' : ''}<button class="btn sec" id="again">Try again</button><button class="btn sec" id="hm">Home</button></div>`,
+        bind: panel => {
+          const nm = panel.querySelector('#nm'); if (nm) nm.onclick = () => openModule(nxt.id);
+          panel.querySelector('#again').onclick = () => runExam(m.exam(), moduleFinish(m));
+          panel.querySelector('#hm').onclick = () => go('home');
+        }
+      };
+    };
+  }
+
+  // ---------------------------------------------------------------- the exam player (also used by practice + daily)
+  function runExam(ex, finish) {
     view.innerHTML = `<div class="exam"><div class="chartbox"><canvas id="cv"></canvas></div><div class="panel" id="panel"></div></div>`;
     const chart = new window.Chart(view.querySelector('#cv'));
     window.__chart = chart; // handy for automated tests
     const panel = view.querySelector('#panel');
-    const S = {};                       // shared state between tasks (stop, entry…)
+    const S = {};
     const res = ex.tasks.map(() => null);
     let k = -1, tries = 0, done = false;
 
-    function dots() { return `<div class="dots">${ex.tasks.map((t, i) => `<i class="${i === k ? 'cur' : res[i] || ''}"></i>`).join('')}</div>`; }
+    const dots = () => `<div class="dots">${ex.tasks.map((t, i) => `<i class="${i === k ? 'cur' : res[i] || ''}"></i>`).join('')}</div>`;
+    const redots = () => { panel.querySelector('.dots').outerHTML = dots(); };
     function fb(cls, html) { const f = panel.querySelector('#fb'); f.className = 'fb ' + cls; f.innerHTML = html; }
     function finishTask() { done = true; panel.querySelector('#nextT').hidden = false; const sm = panel.querySelector('#show'); if (sm) sm.hidden = true; chart.mode = null; chart.draw(); }
 
@@ -117,9 +238,8 @@
         fb('no', '✗ ' + r.msg);
         if (tries >= 2) { const sm = panel.querySelector('#show'); if (sm) sm.hidden = false; }
       }
-      panel.querySelector('.dots').outerHTML = dots();
+      redots();
     }
-
     function showMe() {
       if (done) return;
       const t = ex.tasks[k]; res[k] = 'no';
@@ -131,11 +251,8 @@
       if (t.reveal) t.reveal(chart, S);
       if (t.after) t.after(chart, S);
       if (t.kind === 'number' && t.answerText) msg = `Answer: <b>${t.answerText(S)}</b>`;
-      fb('info', msg);
-      finishTask();
-      panel.querySelector('.dots').outerHTML = dots();
+      fb('info', msg); finishTask(); redots();
     }
-
     function nextTask() {
       k++; tries = 0; done = false;
       if (k >= ex.tasks.length) return results();
@@ -170,9 +287,9 @@
         grade(r ? { ok: true, msg: t.why } : { ok: false, msg: (t.wrong && t.wrong[i]) || 'Not this one. Look again.' });
       };
       if (t.kind === 'number') {
-        const go = () => { const v = parseFloat(panel.querySelector('#numIn').value.replace(',', '.')); if (isNaN(v)) return fb('no', 'Type a number first.'); grade(t.check(v, chart, S)); };
-        panel.querySelector('#numGo').onclick = go;
-        panel.querySelector('#numIn').onkeydown = e => { if (e.key === 'Enter') go(); };
+        const goN = () => { const v = parseFloat(panel.querySelector('#numIn').value.replace(',', '.')); if (isNaN(v)) return fb('no', 'Type a number first.'); grade(t.check(v, chart, S)); };
+        panel.querySelector('#numGo').onclick = goN;
+        panel.querySelector('#numIn').onkeydown = e => { if (e.key === 'Enter') goN(); };
       }
       if (t.kind === 'replay') {
         const dir = t.side === 'BUY' ? 'above' : 'below';
@@ -181,41 +298,172 @@
           if (!done && chart.visible - 1 > t.entry + 1) {
             res[k] = 'no'; if (t.reveal) t.reveal(chart, S);
             fb('no', `✗ You missed it. The entry was the marked candle: the first close back ${dir} the zone.`);
-            finishTask(); panel.querySelector('.dots').outerHTML = dots();
+            finishTask(); redots();
           }
         };
-        const press = side => {
+        const press = sideP => {
           if (done) return;
           const last = chart.visible - 1;
-          if (side !== t.side) return grade({ ok: false, msg: `This is a ${t.side} setup: the bias says ${t.side === 'BUY' ? 'up' : 'down'}.` });
+          if (sideP !== t.side) return grade({ ok: false, msg: `This is a ${t.side} setup: the bias says ${t.side === 'BUY' ? 'up' : 'down'}.` });
           if (last < t.entry) return grade({ ok: false, msg: `Too early. Wait until a candle CLOSES back ${dir} the zone.` });
           if (last === t.entry) { if (t.reveal) t.reveal(chart, S); return grade({ ok: true, msg: `Perfect timing! That candle closed back ${dir} the zone: that is your entry.` }); }
           res[k] = 'no'; if (t.reveal) t.reveal(chart, S);
-          fb('no', '✗ A bit late: the entry was the marked candle.'); finishTask(); panel.querySelector('.dots').outerHTML = dots();
+          fb('no', '✗ A bit late: the entry was the marked candle.'); finishTask(); redots();
         };
         panel.querySelector('#pb').onclick = () => press('BUY');
         panel.querySelector('#ps').onclick = () => press('SELL');
       }
       if (t.kind === 'show') { res[k] = 'info'; finishTask(); }
     }
-
     function results() {
       const scored = ex.tasks.map((t, i) => [t, res[i]]).filter(([t]) => t.kind !== 'show');
-      const score = scored.filter(([, r]) => r === 'ok').length, total = scored.length, need = Math.ceil(total * 0.7);
-      const pass = score >= need;
-      if (pass && (!P.passed[mi] || P.passed[mi].score < score)) { P.passed[mi] = { score, total }; save(); }
-      side();
+      const score = scored.filter(([, r]) => r === 'ok').length, total = scored.length;
       chart.mode = null;
-      panel.innerHTML = `${dots()}<div class="kicker">${ex.title}</div><div class="score">${score} / ${total}</div>
-        <div class="q">${pass ? (mi === MODULES.length - 1 ? '🎉 You passed the final exam. You know the whole setup now.' : '✓ Passed! The next module is unlocked.') : `Not yet: you need ${need} right on the first try. Read the lessons again and retry. Each retry has new charts.`}</div>
-        <div class="row">${pass && mi < MODULES.length - 1 ? '<button class="btn" id="nm">Next module →</button>' : ''}<button class="btn sec" id="again">Try again</button><button class="btn sec" id="hm">Home</button></div>`;
-      const nm = panel.querySelector('#nm'); if (nm) nm.onclick = () => { const n = mi + 1; MODULES[n].lessons.length ? lesson(n, 0) : examIntro(n); };
-      panel.querySelector('#again').onclick = () => runExam(mi, window.EXAMS[MODULES[mi].exam]());
-      panel.querySelector('#hm').onclick = home;
+      const out = finish(score, total, S);
+      panel.innerHTML = `${dots()}<div class="kicker">${ex.title}</div><div class="score">${score} / ${total}</div>${out.html}`;
+      out.bind(panel);
+      top();
     }
-
     nextTask();
   }
 
-  home();
+  // ---------------------------------------------------------------- practice mode
+  function practice() {
+    const p = P.practice, wr = p.n ? Math.round(p.wins / p.n * 100) : 0, ex = p.steps ? Math.round(p.ok / p.steps * 100) : 0;
+    view.innerHTML = `<div class="kicker">Tools</div><h1>🎯 Practice mode</h1>
+      <p class="lead">Endless random charts. Each one is a full trade: read the bias, draw the zone, time the entry, place your stop and target, and see what happens. Buys and sells, always a new chart.</p>
+      <div class="stats"><div><b>${p.n}</b><span>trades</span></div><div><b>${ex}%</b><span>steps right first try</span></div><div><b>${wr}%</b><span>win rate</span></div><div><b>${p.R >= 0 ? '+' : ''}${p.R.toFixed(1)}R</b><span>total</span></div></div>
+      <p class="hint">Practice charts end randomly in a win or a loss, so the win rate here is luck. What counts is “steps right first try”: that is your execution.</p>
+      <div class="row"><button class="btn" id="pgo">Start a practice trade</button></div>`;
+    view.querySelector('#pgo').onclick = startPractice;
+  }
+  function startPractice() {
+    active = 'practice'; side();
+    runExam(window.PRACTICE.random(P.practice.n + 1), (score, total, S) => {
+      const p = P.practice; p.n++; p.steps += total; p.ok += score; p.R += S.R || 0; if ((S.R || 0) > 0) p.wins++; save();
+      addXP(5 * score + 5, 'practice trade'); checkBadges(); side();
+      return {
+        html: `<div class="q">Execution: <b>${score}/${total}</b> steps right first try. Result: <b>${(S.R || 0) >= 0 ? '+' : ''}${(S.R || 0).toFixed(1)}R</b>.</div>
+          <div class="hint">All practice: ${p.n} trades · ${Math.round(p.ok / p.steps * 100)}% steps right · total ${p.R >= 0 ? '+' : ''}${p.R.toFixed(1)}R</div>
+          <div class="row"><button class="btn" id="again">Next practice trade →</button><button class="btn sec" id="hm">Practice stats</button></div>`,
+        bind: panel => { panel.querySelector('#again').onclick = startPractice; panel.querySelector('#hm').onclick = () => go('practice'); }
+      };
+    });
+  }
+
+  // ---------------------------------------------------------------- daily challenge
+  function daily() {
+    const t = today(), doneToday = P.daily.last === t, r = P.daily.results[t];
+    view.innerHTML = `<div class="kicker">Tools</div><h1>📅 Daily challenge</h1>
+      <p class="lead">One new chart every day: the same full-trade puzzle for today, one try. Do it every day to build your streak.</p>
+      <div class="stats"><div><b>🔥 ${streakNow()}</b><span>day streak</span></div><div><b>${P.daily.best}</b><span>best streak</span></div><div><b>${Object.keys(P.daily.results).length}</b><span>days done</span></div></div>
+      ${doneToday ? `<p class="q">✓ Today is done: <b>${r ? r.score + '/' + r.total : ''}</b> steps right${r ? `, ${r.R >= 0 ? '+' : ''}${r.R.toFixed(1)}R` : ''}. Come back tomorrow for a new chart.</p><div class="row"><button class="btn sec" id="pr">Practise in the meantime</button></div>`
+        : `<div class="row"><button class="btn" id="dgo">Start today's challenge</button></div>`}`;
+    const b = view.querySelector('#dgo'); if (b) b.onclick = startDaily;
+    const pr = view.querySelector('#pr'); if (pr) pr.onclick = () => go('practice');
+  }
+  function startDaily() {
+    const t = today();
+    runExam(window.PRACTICE.daily(t), (score, total, S) => {
+      if (P.daily.last !== t) {
+        P.daily.streak = P.daily.last === yesterday() ? P.daily.streak + 1 : 1;
+        P.daily.best = Math.max(P.daily.best, P.daily.streak);
+        P.daily.last = t; P.daily.results[t] = { score, total, R: S.R || 0 }; save();
+        addXP(40 + 5 * score, 'daily challenge'); checkBadges(); side();
+      }
+      return {
+        html: `<div class="q">🔥 Streak: <b>${P.daily.streak} day${P.daily.streak === 1 ? '' : 's'}</b>. Come back tomorrow for a new chart.</div>
+          <div class="row"><button class="btn" id="again">Practise more →</button><button class="btn sec" id="hm">Home</button></div>`,
+        bind: panel => { panel.querySelector('#again').onclick = () => go('practice'); panel.querySelector('#hm').onclick = () => go('home'); }
+      };
+    });
+  }
+
+  // ---------------------------------------------------------------- journal
+  function journal() {
+    const j = P.journal, n = j.length, wins = j.filter(e => e.r > 0).length, tot = j.reduce((a, e) => a + (+e.r || 0), 0);
+    view.innerHTML = `<div class="kicker">Tools</div><h1>📓 Journal</h1>
+      <p class="lead">Write down every real (or demo) trade: why you took it and how you felt. Read it back every week.</p>
+      <div class="stats"><div><b>${n}</b><span>entries</span></div><div><b>${n ? Math.round(wins / n * 100) : 0}%</b><span>win rate</span></div><div><b>${tot >= 0 ? '+' : ''}${tot.toFixed(1)}R</b><span>total</span></div></div>
+      <form id="jf" class="form">
+        <label>Date<input name="date" type="date" value="${today()}"></label>
+        <label>Market<select name="market"><option>Gold</option><option>EUR/USD</option><option>Nasdaq</option><option>Other</option></select></label>
+        <label>Side<select name="side"><option>BUY</option><option>SELL</option></select></label>
+        <label>Grade<select name="grade"><option>A+</option><option>B</option><option>C</option></select></label>
+        <label>Result (R)<input name="r" type="number" step="0.1" placeholder="e.g. 2.5 or -1" required></label>
+        <label>Feeling<select name="feel"><option>calm</option><option>scared</option><option>rushed</option><option>angry</option><option>excited</option></select></label>
+        <label class="wide">Why I took it / what I learned<textarea name="note" rows="2" placeholder="e.g. 4H low swept, closed back inside, demand bounce. Followed my plan."></textarea></label>
+        <button class="btn" type="submit">Save entry</button>
+      </form>
+      <div class="jlist">${j.slice().reverse().map((e, k) => `<div class="jrow"><span>${esc(e.date)}</span><span>${esc(e.market)}</span><span>${esc(e.side)}</span><span>${esc(e.grade)}</span>
+        <span class="${e.r > 0 ? 'pos' : e.r < 0 ? 'neg' : ''}">${e.r > 0 ? '+' : ''}${(+e.r).toFixed(1)}R</span><span class="${['angry', 'rushed'].includes(e.feel) ? 'neg' : ''}">${esc(e.feel)}</span><span class="note">${esc(e.note)}</span>
+        <button class="x" data-del="${n - 1 - k}" title="Delete">✕</button></div>`).join('') || '<p class="hint">No entries yet.</p>'}</div>`;
+    view.querySelector('#jf').onsubmit = e => {
+      e.preventDefault();
+      const f = new FormData(e.target), r = parseFloat(String(f.get('r')).replace(',', '.'));
+      if (isNaN(r)) return;
+      P.journal.push({ date: f.get('date'), market: f.get('market'), side: f.get('side'), grade: f.get('grade'), r, feel: f.get('feel'), note: f.get('note') });
+      const d = today(); P.journalXp[d] = (P.journalXp[d] || 0) + 1; save();
+      if (P.journalXp[d] <= 3) addXP(5, 'journal entry'); else checkBadges();
+      journal(); side();
+    };
+    view.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { P.journal.splice(+b.dataset.del, 1); save(); journal(); side(); });
+  }
+
+  // ---------------------------------------------------------------- trading plan
+  const PLAN = [['markets', 'Markets I trade', 'e.g. Gold, EUR/USD'], ['hours', 'My trading hours (my time)', 'e.g. 09:00–12:00 and 14:00–17:00'],
+    ['setup', 'My setup', 'e.g. CRT sweep + close back inside + 15m zone bounce or breakout + retest'], ['grade', 'Only these grades', 'e.g. B or A+, with the 4H structure'],
+    ['risk', 'Risk per trade', 'e.g. 1%'], ['stop', 'I stop for the day when…', 'e.g. 3 losses or −3%'],
+    ['news', 'News rule', 'e.g. no new trades 30 min before / after red news'], ['after', 'After every trade I…', 'e.g. write it in the journal']];
+  function planpage() {
+    const p = P.plan || {};
+    view.innerHTML = `<div class="kicker">Tools</div><h1>🗺️ My trading plan</h1>
+      <p class="lead">Your own rules, written with a calm head. Read them before every session. If a trade breaks your plan, you skip it.</p>
+      <form id="pf" class="form plan">${PLAN.map(([k, t, ph]) => `<label class="wide">${t}<input name="${k}" value="${esc(p[k] || '')}" placeholder="${esc(ph)}"></label>`).join('')}
+      <div class="row"><button class="btn" type="submit">Save my plan</button><button class="btn sec" type="button" id="pp">Print</button><span class="fb ok" id="pfb"></span></div></form>`;
+    view.querySelector('#pf').onsubmit = e => {
+      e.preventDefault();
+      const f = new FormData(e.target), first = !P.plan; P.plan = {};
+      for (const [k] of PLAN) P.plan[k] = String(f.get(k) || '').trim();
+      save(); view.querySelector('#pfb').textContent = 'Saved ✓';
+      if (first) addXP(30, 'trading plan written'); side();
+    };
+    view.querySelector('#pp').onclick = () => window.print();
+  }
+
+  // ---------------------------------------------------------------- glossary
+  function glossary() {
+    view.innerHTML = `<div class="kicker">Tools</div><h1>📖 Glossary</h1>
+      <input id="gq" class="search" type="search" placeholder="Search a word…" autocomplete="off">
+      <dl class="gl" id="gl"></dl>`;
+    const draw = q => { q = q.trim().toLowerCase(); view.querySelector('#gl').innerHTML = window.GLOSSARY.filter(([w, d]) => !q || w.toLowerCase().includes(q) || d.toLowerCase().includes(q)).map(([w, d]) => `<div><dt>${esc(w)}</dt><dd>${esc(d)}</dd></div>`).join('') || '<p class="hint">No word found.</p>'; };
+    const gq = view.querySelector('#gq'); gq.oninput = () => draw(gq.value); draw(''); gq.focus();
+  }
+
+  // ---------------------------------------------------------------- profile & badges
+  function profile() {
+    const r = rankOf(P.xp), next = RANKS[r + 1];
+    view.innerHTML = `<div class="kicker">Tools</div><h1>🏅 Profile & badges</h1>
+      <div class="stats"><div><b>${RANKS[r].t}</b><span>rank</span></div><div><b>${P.xp}</b><span>XP${next ? ' · ' + (next.xp - P.xp) + ' to ' + next.t : ''}</span></div>
+      <div><b>${Object.keys(P.passed).length}/${MODS.length}</b><span>modules passed</span></div><div><b>${Object.keys(P.lessons).length}/${L.length}</b><span>lessons done</span></div></div>
+      <h3 class="lvlh">Ranks</h3><div class="ranks">${RANKS.map((k, i) => `<span class="${i <= r ? 'got' : ''}">${k.t}<small>${k.xp} XP</small></span>`).join('')}</div>
+      <h3 class="lvlh">Badges</h3><div class="badges">${BADGES.map(b => `<div class="badge ${P.badges[b.id] ? 'got' : ''}"><span class="bi">${b.i}</span><b>${b.t}</b><small>${b.d}</small>${P.badges[b.id] ? `<em>${P.badges[b.id]}</em>` : ''}</div>`).join('')}</div>
+      <h3 class="lvlh">How to earn XP</h3><ul class="lead"><li>Finish a lesson: +10 · quick check right first try: +5</li><li>Pass an exam: +50, plus +10 per task right first try</li><li>Practice trade: +5, plus +5 per step right first try</li><li>Daily challenge: +40, plus +5 per step · journal entry: +5 (3 a day) · trading plan: +30</li></ul>`;
+  }
+
+  // ---------------------------------------------------------------- update banner (only in the installed app)
+  const upd = document.getElementById('upd');
+  if (window.updater) {
+    window.updater.version().then(v => { document.getElementById('ver').textContent = 'Version ' + v; });
+    window.updater.onStatus(s => {
+      if (s.state === 'available') { upd.hidden = false; upd.innerHTML = `⬇️ Downloading update ${esc(s.version || '')}…`; }
+      if (s.state === 'progress') { upd.hidden = false; upd.innerHTML = `⬇️ Downloading update… ${Math.round(s.percent || 0)}%`; }
+      if (s.state === 'downloaded') { upd.hidden = false; upd.innerHTML = `✅ Update ${esc(s.version || '')} is ready. <button class="btn" id="updGo">Restart & update</button> <button class="btn sec" id="updLater">Later</button>`;
+        upd.querySelector('#updGo').onclick = () => window.updater.install(); upd.querySelector('#updLater').onclick = () => { upd.hidden = true; }; }
+      if (s.state === 'error') upd.hidden = true;
+    });
+  }
+
+  checkBadges();
+  go('home');
 })();

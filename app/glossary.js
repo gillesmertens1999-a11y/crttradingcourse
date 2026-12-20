@@ -1,3 +1,4 @@
+// © 2026 MrtnsTrades · CRT Trading Course™ · All rights reserved. See LICENSE.
 // Every trading word in the course, in one plain sentence.
 window.GLOSSARY = [
   ['Asia session', 'The quiet trading hours, about 00:00–09:00 your time. Price often makes a small range.'],

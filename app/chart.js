@@ -1,3 +1,4 @@
+// © 2026 MrtnsTrades · CRT Trading Course™ · All rights reserved. See LICENSE.
 // Tiny candlestick chart on a <canvas>, made for the exams.
 // Draws candles, horizontal lines, zones (boxes), markers and a highlight,
 // and reports what the student clicks: a candle, a price, or a dragged box.
@@ -173,6 +174,9 @@
         g.fillStyle = 'rgba(255,255,255,0.12)'; g.fillRect(x0, this.y(b.top), x1 - x0, this.y(b.bot) - this.y(b.top));
         g.strokeStyle = C.user; g.lineWidth = 2; g.setLineDash([5, 4]); g.strokeRect(x0, this.y(b.top), x1 - x0, this.y(b.bot) - this.y(b.top)); g.setLineDash([]);
       }
+      // ownership watermark
+      g.font = '12px Figtree, system-ui, sans-serif'; g.fillStyle = 'rgba(154,161,177,0.35)'; g.textBaseline = 'alphabetic';
+      g.fillText('CRT Trading Course™ · © MrtnsTrades', this.pad.l + 10, H - this.pad.b - 8); g.textBaseline = 'middle';
       if (this.title) { g.font = 'bold 22px Figtree, system-ui, sans-serif'; g.fillStyle = 'rgba(255,183,77,0.9)'; g.textBaseline = 'top'; g.fillText(this.title, this.pad.l + 12, this.pad.t + 6); g.textBaseline = 'middle'; }
       // crosshair
       if (this.mouse && this.mode) {
