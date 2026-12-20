@@ -42,6 +42,7 @@
       this.lines = []; this.zones = []; this.marks = []; this.userLines = [];
       this.highlight = null; this.userBox = null;
       this.fixedRange = opts.range || null;
+      this.dec = opts.dec ?? 2;            // price decimals (EUR/USD needs 5)
       this.xlabels = opts.xlabels || [];   // [{i, text}] clock along the bottom
       this.title = opts.title || '';       // big label top-left, e.g. '4H chart'
       this.vlines = [];                    // [{i, label, color}]
@@ -62,6 +63,7 @@
     // ---- scales
     range() {
       if (this.fixedRange) return this.fixedRange;
+      if (!this.candles.length && !this.lines.length) return [0, 1];
       let lo = Infinity, hi = -Infinity;
       for (const c of this.candles) { lo = Math.min(lo, c.l); hi = Math.max(hi, c.h); }
       for (const l of this.lines) { lo = Math.min(lo, l.price); hi = Math.max(hi, l.price); }
@@ -119,11 +121,12 @@
       const [lo, hi] = this.range();
       // grid + price scale
       const step = niceStep((hi - lo) / 7);
+      if (!this.candles.length) { g.fillStyle = C.text; g.font = '15px Inter, system-ui, sans-serif'; g.textAlign = 'center'; g.fillText('No chart for this question', W / 2, H / 2); g.textAlign = 'left'; return; }
       g.font = '12px Figtree, system-ui, sans-serif'; g.textBaseline = 'middle';
       for (let v = Math.ceil(lo / step) * step; v <= hi; v += step) {
         const yy = this.y(v);
         g.strokeStyle = C.grid; g.lineWidth = 1; g.beginPath(); g.moveTo(this.pad.l, yy); g.lineTo(W - this.pad.r, yy); g.stroke();
-        g.fillStyle = C.text; g.fillText(v.toFixed(2), W - this.pad.r + 8, yy);
+        g.fillStyle = C.text; g.fillText(v.toFixed(this.dec), W - this.pad.r + 8, yy);
       }
       // time labels + vertical lines
       g.font = '12px Figtree, system-ui, sans-serif';
@@ -189,7 +192,7 @@
         const m = this.mouse;
         g.strokeStyle = C.cross; g.lineWidth = 1; g.setLineDash([4, 4]);
         g.beginPath(); g.moveTo(this.pad.l, m.y); g.lineTo(W - this.pad.r, m.y); g.moveTo(m.x, this.pad.t); g.lineTo(m.x, H - this.pad.b); g.stroke(); g.setLineDash([]);
-        tagAt(g, W - this.pad.r + 2, m.y, this.p(m.y).toFixed(2), light ? '#555D6B' : '#434651', 'left');
+        tagAt(g, W - this.pad.r + 2, m.y, this.p(m.y).toFixed(this.dec), light ? '#555D6B' : '#434651', 'left');
       }
     }
   }

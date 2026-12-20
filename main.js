@@ -1,7 +1,8 @@
 // © 2026 MrtnsTrades · CRT Trading Course™ · All rights reserved. See LICENSE.
 // Electron entry point: opens the course window and keeps the installed app up to date.
-const { app, BrowserWindow, Menu, shell, ipcMain } = require('electron');
+const { app, BrowserWindow, Menu, shell, ipcMain, net } = require('electron');
 const path = require('path');
+const fs = require('fs');
 const { autoUpdater } = require('electron-updater');
 
 let win = null;
@@ -47,6 +48,28 @@ function setupUpdater() {
 }
 
 ipcMain.handle('app:version', () => app.getVersion());
+
+// ---- real 5-minute market data for real-chart practice (Yahoo Finance, last 60 days), cached for 6 hours
+const MARKET_SYMBOLS = ['GC=F', 'EURUSD=X', 'NQ=F'];
+ipcMain.handle('market:get', async (_e, sym) => {
+  if (!MARKET_SYMBOLS.includes(sym)) throw new Error('Unknown market');
+  const file = path.join(app.getPath('userData'), 'market-' + sym.replace(/[^A-Za-z0-9]/g, '_') + '.json');
+  let cached = null;
+  try { cached = JSON.parse(fs.readFileSync(file, 'utf8')); } catch { /* no cache yet */ }
+  if (cached && Date.now() - cached.at < 6 * 3600e3) return cached.bars;
+  try {
+    const url = 'https://query1.finance.yahoo.com/v8/finance/chart/' + encodeURIComponent(sym) + '?interval=5m&range=60d';
+    const r = await net.fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0' } });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const res = (await r.json()).chart.result[0], q = res.indicators.quote[0];
+    const bars = res.timestamp.map((t, i) => [t * 1000, q.open[i], q.high[i], q.low[i], q.close[i]]).filter(b => b.every(v => v != null));
+    fs.writeFileSync(file, JSON.stringify({ at: Date.now(), bars }));
+    return bars;
+  } catch (e) {
+    if (cached) return cached.bars;   // offline: use the last download
+    throw e;
+  }
+});
 ipcMain.on('updater:install', () => autoUpdater.quitAndInstall());
 
 app.whenReady().then(() => { createWindow(); setupUpdater(); });

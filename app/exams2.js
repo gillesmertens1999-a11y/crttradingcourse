@@ -223,12 +223,14 @@
   function practiceTasks(sc, title) {
     const buy = sc.dir === 'BUY', z = sc.zone, d = sc.d;
     const lines = ch => ch.lines.push({ price: sc.hi, color: BLUE, label: '4H HIGH' }, { price: sc.mid, color: BLUE, dash: true, label: '4H 50%' }, { price: sc.lo, color: BLUE, label: '4H LOW' });
-    const range = [sc.lo - 1.2, sc.hi + 0.9];
+    const span = sc.hi - sc.lo, dec = sc.dec ?? 2, far = span * 0.134, pad = span * 0.025;
+    const range = [sc.lo - span * 0.2, sc.hi + span * 0.15];
+    z.slack = z.slack ?? span * 0.067;
     return {
-      title, intro: `A full trade from start to finish. The blue lines are the 4H CRT range. The 4H structure is ${buy ? 'UP' : 'DOWN'}.`,
+      title, intro: sc.real ? 'A real chart from the past. The blue lines are the real 4H CRT range. Do every step yourself, then see what really happened.' : `A full trade from start to finish. The blue lines are the 4H CRT range. The 4H structure is ${buy ? 'UP' : 'DOWN'}.`,
       tasks: [
-        { kind: 'choice', q: `<b>4H structure: ${buy ? 'UP' : 'DOWN'}.</b> Price swept the 4H ${buy ? 'low' : 'high'} and the 4H candle closed back inside. Your bias?`,
-          setup: ch => { ch.setData(d, { visible: sc.view, range }); lines(ch); ch.marks.push({ i: sc.sweepIdx, price: buy ? d[sc.sweepIdx].l : d[sc.sweepIdx].h, text: 'sweep', color: GOLD, up: buy }); ch.draw(); },
+        { kind: 'choice', q: `${sc.real ? '' : `<b>4H structure: ${buy ? 'UP' : 'DOWN'}.</b> `}Price swept the 4H ${buy ? 'low' : 'high'} and the 4H candle closed back inside. Your bias?`,
+          setup: ch => { ch.setData(d, { visible: sc.view, range, dec }); lines(ch); ch.marks.push({ i: sc.sweepIdx, price: buy ? d[sc.sweepIdx].l : d[sc.sweepIdx].h, text: 'sweep', color: GOLD, up: buy }); ch.draw(); },
           options: ['BUY bias', 'SELL bias', 'No trade'], answer: buy ? 0 : 1,
           wrong: buy ? [null, 'A SELL needs the HIGH swept and a DOWN structure. Here the LOW was swept and the structure is UP.', 'Everything agrees here: structure up, low swept, close back inside. That is a BUY bias.']
             : ['A BUY needs the LOW swept and an UP structure. Here the HIGH was swept and the structure is DOWN.', null, 'Everything agrees here: structure down, high swept, close back inside. That is a SELL bias.'],
@@ -240,15 +242,15 @@
         { kind: 'replay', side: sc.dir, start: sc.view, entry: sc.entryIdx,
           q: `Replay: press <b>Next candle</b>. When price comes back into the zone and a candle <b>closes back ${buy ? 'above' : 'below'}</b> it, press ${sc.dir}.`,
           reveal: ch => { ch.visible = Math.max(ch.visible, sc.entryIdx + 1); ch.marks.push({ i: sc.entryIdx, price: buy ? d[sc.entryIdx].l : d[sc.entryIdx].h, text: sc.dir + ' here', color: buy ? GREEN : RED, up: buy }); } },
-        { kind: 'price', keepOwn: true, q: S => `You ${buy ? 'bought' : 'sold'} at <b>${d[sc.entryIdx].c.toFixed(2)}</b>. Click where your <b>STOP</b> goes.`,
+        { kind: 'price', keepOwn: true, q: S => `You ${buy ? 'bought' : 'sold'} at <b>${d[sc.entryIdx].c.toFixed(dec)}</b>. Click where your <b>STOP</b> goes.`,
           setup: (ch, S) => { S.entry = d[sc.entryIdx].c; ch.visible = sc.entryIdx + 1; ch.lines.push({ price: S.entry, color: WHITE, label: 'ENTRY', i0: sc.entryIdx }); ch.draw(); },
           check: (p, ch, S) => {
-            const inside = buy ? p.price >= z.bot : p.price <= z.top, far = buy ? p.price < z.bot - 0.8 : p.price > z.top + 0.8;
+            const inside = buy ? p.price >= z.bot : p.price <= z.top, tooFar = buy ? p.price < z.bot - far : p.price > z.top + far;
             if (inside) return no(buy ? 'A BUY stop goes just UNDER the zone.' : 'A SELL stop goes just ABOVE the zone.');
-            if (far) return no('Too far away. Just past the zone is enough: a far stop means a big loss.');
+            if (tooFar) return no('Too far away. Just past the zone is enough: a far stop means a big loss.');
             S.stop = p.price; ch.userLines = [{ price: p.price, color: RED, label: 'STOP' }]; ch.draw(); return ok('Good stop: just past the zone.');
           },
-          reveal: (ch, S) => { S.stop = buy ? z.bot - 0.15 : z.top + 0.15; ch.userLines = [{ price: S.stop, color: RED, label: 'STOP' }]; } },
+          reveal: (ch, S) => { S.stop = buy ? z.bot - pad : z.top + pad; ch.userLines = [{ price: S.stop, color: RED, label: 'STOP' }]; } },
         { kind: 'price', q: 'Click your <b>TP2</b> target.',
           check: (p, ch, S) => { const tp = buy ? sc.hi : sc.lo; if (ch.pxDist(p.price, tp) <= 10) { S.tp = tp; return ok(`Correct: the 4H ${buy ? 'HIGH' : 'LOW'}, the other side of the range.`); } return no(`TP2 = the other side of the 4H range: the 4H ${buy ? 'HIGH' : 'LOW'}.`); },
           reveal: (ch, S) => { S.tp = buy ? sc.hi : sc.lo; } },
@@ -277,5 +279,6 @@
   };
 
   window.EXAMS2 = { candlesExam, sessionsExam, topdownExam, psychExam, newsExam, planExam };
+  practice.tasks = practiceTasks;   // used by real-chart practice
   window.PRACTICE = practice;
 })();

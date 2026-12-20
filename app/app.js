@@ -3,7 +3,7 @@
 // practice mode, daily challenge, journal, trading plan, glossary and the update banner.
 // Everything is saved on this computer (localStorage).
 (function () {
-  const L = window.LESSONS, E1 = window.EXAMS, E2 = window.EXAMS2;
+  const L = window.LESSONS, E1 = window.EXAMS, E2 = window.EXAMS2, FX = window.FEATURES;
   const LEVELS = [
     { n: 1, t: 'Beginner', mods: [
       { id: 'basics', t: 'Basics', s: 'Buy & sell, candles, timeframes', lessons: [0, 1, 2], exam: () => E1.basics() },
@@ -42,7 +42,7 @@
 
   // ---------------------------------------------------------------- saved progress
   const KEY = 'crt-course-progress-v2', OLD = 'crt-course-progress-v1';
-  const fresh = () => ({ passed: {}, xp: 0, lessons: {}, quiz: {}, badges: {}, practice: { n: 0, wins: 0, R: 0, steps: 0, ok: 0 }, daily: { last: null, streak: 0, best: 0, results: {} }, journal: [], journalXp: {}, plan: null });
+  const fresh = () => ({ passed: {}, xp: 0, lessons: {}, quiz: {}, badges: {}, practice: { n: 0, wins: 0, R: 0, steps: 0, ok: 0 }, daily: { last: null, streak: 0, best: 0, results: {} }, journal: [], journalXp: {}, plan: null, review: [], skills: {}, real: { n: 0, wins: 0, R: 0, steps: 0, ok: 0 }, realSeen: [], flash: { runs: 0, best: 0, bestTime: 0 }, check: null, checkXp: {} });
   function load() {
     try {
       const v2 = JSON.parse(localStorage.getItem(KEY));
@@ -78,23 +78,23 @@
     const before = rankOf(P.xp); P.xp += n; save();
     toast(`<b>+${n} XP</b> · ${esc(why)}`, 'xp');
     const after = rankOf(P.xp);
-    if (after > before) toast(`🎉 New rank: <b>${RANKS[after].t}</b>`, 'rank');
+    if (after > before) { toast(`🎉 New rank: <b>${RANKS[after].t}</b>`, 'rank'); FX.confetti(); FX.sound('win'); }
     checkBadges(); top();
   }
   function checkBadges() {
-    for (const b of BADGES) if (!P.badges[b.id] && b.test(P)) { P.badges[b.id] = today(); save(); toast(`${b.i} Badge unlocked: <b>${b.t}</b>`, 'badge'); }
+    for (const b of BADGES) if (!P.badges[b.id] && b.test(P)) { P.badges[b.id] = today(); save(); toast(`${b.i} Badge unlocked: <b>${b.t}</b>`, 'badge'); FX.sound('badge'); FX.confetti(60); }
   }
 
   // ---------------------------------------------------------------- top bar (hubs) + sub-tab pills
   const HUBS = [['home', 'Home'], ['course', 'Course'], ['train', 'Practice'], ['tools', 'Tools'], ['profile', 'Profile']];
   let active = 'home';
-  const hubOf = r => r === 'home' ? 'home' : r === 'profile' ? 'profile' : ['practice', 'daily'].includes(r) ? 'train' : ['journal', 'planpage', 'glossary'].includes(r) ? 'tools' : 'course';
+  const hubOf = r => r === 'home' ? 'home' : r === 'profile' ? 'profile' : ['practice', 'real', 'daily', 'flash', 'review', 'weak'].includes(r) ? 'train' : ['session', 'checklist', 'journal', 'planpage', 'glossary'].includes(r) ? 'tools' : 'course';
   const levelOf = r => /^level\d$/.test(r) ? +r.slice(5) : ((MODS[midx(r)] || {}).level || 1);
   const levelOpen = n => { const l = LEVELS[n - 1]; return unlocked(midx(l.mods[0].id)); };
   function subsFor(h) {
     if (h === 'course') return LEVELS.map(l => [`level${l.n}`, `Level ${l.n} · ${l.t}`, levelOpen(l.n)]);
-    if (h === 'train') return [['practice', 'Practice mode', true], ['daily', 'Daily challenge', true]];
-    if (h === 'tools') return [['journal', 'Journal', true], ['planpage', 'My plan', true], ['glossary', 'Glossary', true]];
+    if (h === 'train') { const due = FX.dueItems(P).length; return [['practice', 'Practice mode', true], ['real', 'Real charts', true], ['daily', 'Daily challenge', true], ['flash', 'Flashcards', true], ['review', `Review mistakes${due ? ' · ' + due : ''}`, true], ['weak', 'Weak spots', true]]; }
+    if (h === 'tools') return [['session', 'Session clock', true], ['checklist', 'Before you trade', true], ['journal', 'Journal', true], ['planpage', 'My plan', true], ['glossary', 'Glossary', true]];
     if (h === 'profile') return [['profile', 'Profile & badges', true]];
     return [['home', 'Overview', true]];
   }
@@ -105,10 +105,16 @@
     const r = rankOf(P.xp), next = RANKS[r + 1];
     const info = h === 'course' ? `${Object.keys(P.passed).length} of ${MODS.length} modules passed` : h === 'train' ? `🔥 ${streakNow()}-day streak · ${P.practice.n} practice trades` : next ? `${next.xp - P.xp} XP to ${next.t}` : 'Max rank';
     document.getElementById('subinfo').textContent = info;
+    document.getElementById('sess').textContent = FX.sessionChip();
     document.getElementById('me').innerHTML = `<button class="chip" data-go="profile"><span class="av">${RANKS[r].t[0]}</span>${RANKS[r].t} <small>${P.xp} XP</small></button>`;
   }
   const side = nav, top = nav;
-  const hubHome = { home: 'home', course: null, train: 'practice', tools: 'journal', profile: 'profile' };
+  const hubHome = { home: 'home', course: null, train: 'practice', tools: 'session', profile: 'profile' };
+  setInterval(() => { document.getElementById('sess').textContent = FX.sessionChip(); }, 60e3);
+  document.getElementById('sess').onclick = () => go('session');
+  const soundBtn = document.getElementById('soundBtn');
+  const soundIcon = () => { soundBtn.textContent = FX.muted() ? '🔇' : '🔊'; };
+  soundIcon(); soundBtn.onclick = () => { FX.setMuted(!FX.muted()); soundIcon(); FX.sound('ok'); };
   document.getElementById('hubs').addEventListener('click', e => {
     const b = e.target.closest('[data-hub]'); if (!b) return;
     if (b.dataset.hub === 'course') { const i = MODS.findIndex((m, k) => unlocked(k) && !passed(m.id)); go('level' + (i === -1 ? 4 : MODS[i].level)); }
@@ -132,7 +138,9 @@
   function go(where) {
     active = where;
     if (/^level\d$/.test(where)) levelPage(+where.slice(5));
-    else ({ home, practice, daily, journal, planpage, glossary, profile }[where] || home)();
+    else if (where === 'session') FX.sessionPage(ctx);
+    else if (where === 'checklist') FX.checklistPage(ctx);
+    else ({ home, practice, real: realPage, daily, flash, review, weak, journal, planpage, glossary, profile }[where] || home)();
     side(); top(); view.scrollTop = 0;
   }
   function openModule(id) { const m = MODS[midx(id)]; active = id; m.lessons.length ? lesson(id, 0) : examIntro(id); side(); top(); }
@@ -150,7 +158,7 @@
     const now = new Date(), monday = new Date(now); monday.setDate(now.getDate() - ((now.getDay() + 6) % 7));
     const week = [...Array(7)].map((_, k) => { const d = new Date(monday); d.setDate(monday.getDate() + k); const s = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; return !!P.daily.results[s]; });
     view.innerHTML = `
-      <div class="head"><div><div class="date">${now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short' })}</div><h1>${started ? 'Welcome back' : 'Welcome to the course'}</h1></div>
+      <div class="head"><div><div class="date">${now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short' })} · ${FX.sessionChip()}</div><h1>${started ? 'Welcome back' : 'Welcome to the course'}</h1></div>
         <div class="row"><button class="btn" data-go="practice">🎯 Practice</button><button class="btn gold" id="goNext">${nm ? (started ? 'Continue learning' : 'Start learning') : 'Practise more'}</button></div></div>
       <div class="grid2">
         <div class="card">${nm ? `<div class="kick">Continue<span>Level ${nm.level} · module ${nextI + 1} of ${MODS.length}</span></div>
@@ -163,6 +171,7 @@
           <div class="mut">${dDone ? 'Done for today. Come back tomorrow for a new chart.' : 'One full trade, one try. Keeps your streak alive.'}</div>
           <div style="margin-top:16px"><button class="btn gold wide" data-go="daily">${dDone ? 'See result' : 'Start the challenge'}</button></div></div>
       </div>
+      ${FX.dueItems(P).length ? `<div class="card slim" style="margin-top:18px"><div class="kick">Review</div><span><b>${FX.dueItems(P).length} mistake${FX.dueItems(P).length > 1 ? 's' : ''}</b> to review today</span><button class="btn gold" data-go="review">Review now</button></div>` : ''}
       <div class="grid4" style="margin-top:18px">
         <div class="card"><div class="kick">Rank</div><div class="kpi">${cur.t} <small>${P.xp} XP</small></div><div class="bar"><i style="width:${xpPct}%"></i></div><div class="mut">${next ? `${next.xp - P.xp} XP to ${next.t}` : 'Highest rank'}</div></div>
         <div class="card"><div class="kick">Course</div><div class="kpi">${passedN} / ${MODS.length} <small>modules</small></div><div class="bar"><i style="width:${Math.round(passedN / MODS.length * 100)}%"></i></div><div class="mut">${Object.keys(P.lessons).length} of ${L.length} lessons done</div></div>
@@ -208,6 +217,8 @@
       const fb = view.querySelector('#fb'); fb.className = 'fb ' + (right ? 'ok' : 'no');
       fb.textContent = right ? 'Correct. ' + l.why : `Not quite. The right answer is “${l.o[l.a]}”. ` + l.why;
       if (right && !tried && !P.quiz[idx]) { P.quiz[idx] = true; save(); addXP(5, 'quiz right first try'); }
+      if (!tried) { FX.track(P, 'lesson', 'choice', right); if (!right) FX.addMistake(P, 'lesson:' + idx, 0, l.t); save(); }
+      FX.sound(right ? 'ok' : 'no');
       tried = true;
     };
     const done = () => { if (!P.lessons[idx]) { P.lessons[idx] = true; save(); addXP(10, 'lesson finished'); } };
@@ -222,7 +233,7 @@
     view.innerHTML = `<div class="kick">Level ${m.level} · ${m.t}</div><h1>${ex.title}</h1>
       <p class="lead">${ex.intro}</p><p class="lead">${scored} tasks. You pass with ${Math.ceil(scored * 0.7)} right on the first try. You can always try again, and after 2 wrong tries you can press “Show me”.</p>
       <div class="row"><button class="btn gold" id="start">Start the exam</button>${m.lessons.length ? '<button class="btn" id="rev">Review the lessons</button>' : ''}</div>`;
-    view.querySelector('#start').onclick = () => runExam(ex, moduleFinish(m));
+    view.querySelector('#start').onclick = () => runExam(Object.assign(ex, { area: m.id, src: 'mod:' + m.id }), moduleFinish(m));
     const rv = view.querySelector('#rev'); if (rv) rv.onclick = () => lesson(id, 0);
   }
 
@@ -231,6 +242,7 @@
     return (score, total) => {
       const need = Math.ceil(total * 0.7), pass = score >= need, first = !P.passed[m.id];
       if (pass && (first || P.passed[m.id].score < score)) { P.passed[m.id] = { score, total }; save(); }
+      if (pass) { FX.confetti(); FX.sound('win'); }
       if (pass && first) addXP(50 + 10 * score, 'exam passed');
       checkBadges(); side();
       const i = midx(m.id), nxt = MODS[i + 1];
@@ -239,7 +251,7 @@
           <div class="row">${pass && nxt ? '<button class="btn gold" id="nm">Next module →</button>' : ''}<button class="btn" id="again">Try again</button><button class="btn" id="hm">Home</button></div>`,
         bind: panel => {
           const nm = panel.querySelector('#nm'); if (nm) nm.onclick = () => openModule(nxt.id);
-          panel.querySelector('#again').onclick = () => runExam(m.exam(), moduleFinish(m));
+          panel.querySelector('#again').onclick = () => runExam(Object.assign(m.exam(), { area: m.id, src: 'mod:' + m.id }), moduleFinish(m));
           panel.querySelector('#hm').onclick = () => go('home');
         }
       };
@@ -255,6 +267,14 @@
     const S = {};
     const res = ex.tasks.map(() => null);
     let k = -1, tries = 0, done = false;
+    const seen = {};
+    function track(ok) {
+      if (seen[k]) return; seen[k] = true;
+      const t = ex.tasks[k]; if (t.kind === 'show') return;
+      FX.track(P, ex.area || 'other', t.kind, ok);
+      if (!ok && !ex.noQueue && (ex.reviewSrc || ex.src)) FX.addMistake(P, ex.reviewSrc || ex.src, k, ex.title);
+      save();
+    }
 
     const dots = () => `<div class="dots">${ex.tasks.map((t, i) => `<i class="${i === k ? 'cur' : res[i] || ''}"></i>`).join('')}</div>`;
     const redots = () => { panel.querySelector('.dots').outerHTML = dots(); };
@@ -265,14 +285,14 @@
       if (done) return;
       const t = ex.tasks[k];
       if (r.ok) {
-        res[k] = res[k] || 'ok';
+        res[k] = res[k] || 'ok'; track(true); FX.sound('ok');
         fb('ok', '✓ ' + r.msg);
         // after a right click, also draw the exact answer (not for the stop: that is the student's own line)
         if (t.reveal && ['candle', 'price', 'box'].includes(t.kind) && !t.keepOwn) t.reveal(chart, S);
         if (t.after) t.after(chart, S);
         finishTask();
       } else {
-        tries++; res[k] = 'no';
+        tries++; res[k] = 'no'; track(false); FX.sound('no');
         fb('no', '✗ ' + r.msg);
         if (tries >= 2) { const sm = panel.querySelector('#show'); if (sm) sm.hidden = false; }
       }
@@ -280,7 +300,7 @@
     }
     function showMe() {
       if (done) return;
-      const t = ex.tasks[k]; res[k] = 'no';
+      const t = ex.tasks[k]; res[k] = 'no'; track(false);
       let msg = 'Here it is on the chart.';
       if (t.kind === 'choice') {
         panel.querySelectorAll('.opts button').forEach((b, i) => b.className = i === t.answer ? 'ok' : '');
@@ -334,7 +354,7 @@
         panel.querySelector('#nc').onclick = () => {
           if (chart.visible < chart.candles.length) { chart.visible++; chart.draw(); }
           if (!done && chart.visible - 1 > t.entry + 1) {
-            res[k] = 'no'; if (t.reveal) t.reveal(chart, S);
+            res[k] = 'no'; track(false); FX.sound('no'); if (t.reveal) t.reveal(chart, S);
             fb('no', `✗ You missed it. The entry was the marked candle: the first close back ${dir} the zone.`);
             finishTask(); redots();
           }
@@ -345,7 +365,7 @@
           if (sideP !== t.side) return grade({ ok: false, msg: `This is a ${t.side} setup: the bias says ${t.side === 'BUY' ? 'up' : 'down'}.` });
           if (last < t.entry) return grade({ ok: false, msg: `Too early. Wait until a candle CLOSES back ${dir} the zone.` });
           if (last === t.entry) { if (t.reveal) t.reveal(chart, S); return grade({ ok: true, msg: `Perfect timing! That candle closed back ${dir} the zone: that is your entry.` }); }
-          res[k] = 'no'; if (t.reveal) t.reveal(chart, S);
+          res[k] = 'no'; track(false); FX.sound('no'); if (t.reveal) t.reveal(chart, S);
           fb('no', '✗ A bit late: the entry was the marked candle.'); finishTask(); redots();
         };
         panel.querySelector('#pb').onclick = () => press('BUY');
@@ -357,7 +377,7 @@
       const scored = ex.tasks.map((t, i) => [t, res[i]]).filter(([t]) => t.kind !== 'show');
       const score = scored.filter(([, r]) => r === 'ok').length, total = scored.length;
       chart.mode = null;
-      const out = finish(score, total, S);
+      const out = finish(score, total, S, scored.map(([, r]) => r));
       panel.innerHTML = `${dots()}<div class="kick">${ex.title}</div><div class="score">${score} / ${total}</div>${out.html}`;
       out.bind(panel);
       top();
@@ -377,7 +397,7 @@
   }
   function startPractice() {
     active = 'practice'; side();
-    runExam(window.PRACTICE.random(P.practice.n + 1), (score, total, S) => {
+    runExam(Object.assign(window.PRACTICE.random(P.practice.n + 1), { area: 'practice', src: 'practice' }), (score, total, S) => {
       const p = P.practice; p.n++; p.steps += total; p.ok += score; p.R += S.R || 0; if ((S.R || 0) > 0) p.wins++; save();
       addXP(5 * score + 5, 'practice trade'); checkBadges(); side();
       return {
@@ -402,7 +422,7 @@
   }
   function startDaily() {
     const t = today();
-    runExam(window.PRACTICE.daily(t), (score, total, S) => {
+    runExam(Object.assign(window.PRACTICE.daily(t), { area: 'daily', reviewSrc: 'practice' }), (score, total, S) => {
       if (P.daily.last !== t) {
         P.daily.streak = P.daily.last === yesterday() ? P.daily.streak + 1 : 1;
         P.daily.best = Math.max(P.daily.best, P.daily.streak);
@@ -417,6 +437,106 @@
     });
   }
 
+  // ---------------------------------------------------------------- shared context for features.js
+  const ctx = { get P() { return P; }, save, addXP, toast, esc, runExam, go, view, L, MODS, midx };
+  const areaName = a => a === 'practice' ? 'Practice mode' : a === 'real' ? 'Real charts' : a === 'daily' ? 'Daily challenge' : a === 'flash' ? 'Flashcards' : a === 'lesson' ? 'Lesson quick checks' : a === 'review' ? 'Review' : ((MODS[midx(a)] || {}).t || a);
+
+  // ---------------------------------------------------------------- real charts
+  const realCache = {};
+  function realPage() {
+    const r = P.real, ex = r.steps ? Math.round(r.ok / r.steps * 100) : 0;
+    view.innerHTML = `<div class="head"><div><div class="kick">Real charts</div><h1>Practise on real charts</h1><div class="lead">Real gold, EUR/USD and Nasdaq charts from the last 60 days. The app finds real moments where the setup appeared (4H sweep + close back inside, then a 15m zone entry). You do every step, then see what REALLY happened next.</div></div></div>
+      <div class="stats"><div><b>${r.n}</b><span>real trades</span></div><div><b>${ex}%</b><span>steps right first try</span></div><div><b>${r.n ? Math.round(r.wins / r.n * 100) : 0}%</b><span>hit TP2</span></div><div><b>${r.R >= 0 ? '+' : ''}${r.R.toFixed(1)}R</b><span>total</span></div></div>
+      <div class="row">${window.REAL.MARKETS.map(m => `<button class="btn gold" data-m="${m.id}">${m.name}</button>`).join('')}</div>
+      <p class="hint">Needs internet the first time: the app downloads the last 60 days of 5-minute prices from Yahoo Finance for your own practice, and keeps them for 6 hours.</p>`;
+    view.querySelectorAll('[data-m]').forEach(b => b.onclick = () => startReal(window.REAL.MARKETS.find(m => m.id === b.dataset.m)));
+  }
+  async function startReal(m) {
+    active = 'real'; nav();
+    view.innerHTML = `<div class="head"><div><div class="kick">Real charts · ${m.name}</div><h1>Loading real charts…</h1></div></div>`;
+    let found = realCache[m.id];
+    if (!found) {
+      try {
+        const raw = (window.__realData && window.__realData[m.sym]) || (window.market ? await window.market.get(m.sym) : null);
+        if (!raw) throw new Error('Real charts only work in the installed app.');
+        const bars = raw.map(([t, o, h, l, c]) => ({ t, o, h, l, c }));
+        found = realCache[m.id] = window.REAL.scan(bars).map(sx => window.REAL.scenario(bars, sx, m)).filter(Boolean);
+      } catch (e) {
+        view.innerHTML = `<div class="head"><div><div class="kick">Real charts · ${m.name}</div><h1>Couldn't load the chart</h1><div class="lead">${esc(e.message || e)}. Check your internet connection and try again.</div></div></div><button class="btn" id="bk">Back</button>`;
+        view.querySelector('#bk').onclick = () => go('real'); return;
+      }
+    }
+    if (!found.length) { view.innerHTML = `<div class="head"><div><h1>No setups found</h1><div class="lead">No real ${m.name} setup in the last 60 days. Try another market.</div></div></div><button class="btn" id="bk">Back</button>`; view.querySelector('#bk').onclick = () => go('real'); return; }
+    const unseen = found.filter(x => !P.realSeen.includes(m.id + '|' + x.when)), sc = (unseen.length ? unseen : found)[Math.floor(Math.random() * (unseen.length || found.length))];
+    P.realSeen.push(m.id + '|' + sc.when); P.realSeen = P.realSeen.slice(-300); save();
+    const title = `Real chart · ${m.name} · ${new Date(sc.when).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}`;
+    runExam(Object.assign(window.PRACTICE.tasks(sc, title), { area: 'real', reviewSrc: 'practice' }), (score, total, S) => {
+      const r = P.real; r.n++; r.steps += total; r.ok += score; r.R += S.R || 0; if ((S.R || 0) > 0) r.wins++; save();
+      addXP(5 * score + 10, 'real chart trade'); checkBadges();
+      return {
+        html: `<div class="q">Execution: <b>${score}/${total}</b> steps right. What really happened: <b>${(S.R || 0) >= 0 ? '+' : ''}${(S.R || 0).toFixed(1)}R</b>.</div>
+          <div class="hint">${found.length} real ${m.name} setups in the last 60 days · you have seen ${found.filter(x => P.realSeen.includes(m.id + '|' + x.when)).length}</div>
+          <div class="row"><button class="btn gold" id="again">Next real chart →</button><button class="btn" id="hm">Real chart stats</button></div>`,
+        bind: panel => { panel.querySelector('#again').onclick = () => startReal(m); panel.querySelector('#hm').onclick = () => go('real'); }
+      };
+    });
+  }
+
+  // ---------------------------------------------------------------- flashcards
+  function flash() {
+    const f = P.flash;
+    view.innerHTML = `<div class="head"><div><div class="kick">Flashcards</div><h1>Quick drill</h1><div class="lead">10 fast cards: name the candle or the pattern, or tell a sweep from a breakout. Go for speed and a perfect score.</div></div></div>
+      <div class="stats"><div><b>${f.runs}</b><span>drills done</span></div><div><b>${f.best}/10</b><span>best score</span></div><div><b>${f.bestTime ? f.bestTime + 's' : '–'}</b><span>fastest perfect drill</span></div></div>
+      <button class="btn gold" id="fgo">Start a drill</button>`;
+    view.querySelector('#fgo').onclick = startFlash;
+  }
+  function startFlash() {
+    active = 'flash'; nav();
+    const t0 = Date.now();
+    runExam(FX.flashDeck(), (score) => {
+      const secs = Math.round((Date.now() - t0) / 1000), f = P.flash; f.runs++;
+      const newBest = score > f.best || (score === 10 && (!f.bestTime || secs < f.bestTime));
+      f.best = Math.max(f.best, score); if (score === 10 && (!f.bestTime || secs < f.bestTime)) f.bestTime = secs; save();
+      addXP(2 * score, 'flashcards'); if (newBest && score >= 8) FX.confetti(80);
+      return { html: `<div class="q">${score}/10 in <b>${secs}s</b>${newBest ? ' · new best!' : ''}</div><div class="row"><button class="btn gold" id="again">Again →</button><button class="btn" id="hm">Stats</button></div>`,
+        bind: panel => { panel.querySelector('#again').onclick = startFlash; panel.querySelector('#hm').onclick = () => go('flash'); } };
+    });
+  }
+
+  // ---------------------------------------------------------------- review mistakes
+  function review() {
+    const due = FX.dueItems(P), all = P.review || [], later = all.filter(x => !due.includes(x)).sort((a, b) => a.due < b.due ? -1 : 1);
+    view.innerHTML = `<div class="head"><div><div class="kick">Review mistakes</div><h1>${due.length ? `${due.length} to review today` : 'Nothing to review today ✓'}</h1>
+      <div class="lead">Every question you get wrong comes back here: tomorrow, then after 3, 7 and 14 days. Get it right each time and it disappears.</div></div></div>
+      ${due.length ? `<button class="btn gold" id="rgo">Start review (${Math.min(10, due.length)})</button>` : ''}
+      ${later.length ? `<h3 class="lvlh">Coming up</h3><div class="mlist">${later.slice(0, 12).map(x => `<div class="mrow" style="grid-template-columns:1fr auto"><span><div class="t">${esc(x.label || x.src)}</div><div class="s">step ${x.box + 1} of 4</div></span><span class="pill">${x.due}</span></div>`).join('')}</div>` : ''}`;
+    const b = view.querySelector('#rgo'); if (b) b.onclick = startReview;
+  }
+  function startReview() {
+    active = 'review'; nav();
+    const items = [], tasks = [];
+    for (const it of FX.dueItems(P).slice(0, 10)) { const t = FX.reviewTask(it, ctx); if (t) { items.push(it); tasks.push(t); } }
+    if (!tasks.length) return go('review');
+    runExam({ title: 'Review', intro: '', tasks, area: 'review', noQueue: true }, (score, total, S, res) => {
+      FX.reviewDone(P, items, res); save(); addXP(3 * score, 'review');
+      const left = FX.dueItems(P).length;
+      return { html: `<div class="q">${score} of ${total} right. ${score === total ? 'Great: they move to the next step.' : 'The wrong ones come back tomorrow.'}</div><div class="row">${left ? `<button class="btn gold" id="again">Review ${left} more →</button>` : ''}<button class="btn" id="hm">Back</button></div>`,
+        bind: panel => { const a = panel.querySelector('#again'); if (a) a.onclick = startReview; panel.querySelector('#hm').onclick = () => go('review'); } };
+    });
+  }
+
+  // ---------------------------------------------------------------- weak spots
+  function weak() {
+    const w = FX.weakSpots(P, areaName), col = p => p >= 80 ? 'var(--up)' : p >= 60 ? 'var(--warn)' : 'var(--dn)';
+    const rows = (list, click) => list.map(x => `<div class="wrow ${click && MODS[midx(x.g)] ? 'clk' : ''}" ${click && MODS[midx(x.g)] ? `data-mod="${x.g}"` : ''}><span><b>${esc(x.label)}</b><small>${x.n} tries</small></span><div class="bar"><i style="width:${x.pct}%;background:${col(x.pct)}"></i></div><span class="wp" style="color:${col(x.pct)}">${x.pct}%</span></div>`).join('');
+    const worst = w.kinds.filter(x => x.n >= 3 && x.pct < 80).slice(0, 2);
+    view.innerHTML = `<div class="head"><div><div class="kick">Weak spots</div><h1>${w.kinds.length ? 'What to work on' : 'No data yet'}</h1><div class="lead">${w.kinds.length ? '% right on the first try. Red = work on this first.' : 'Do some lessons, exams or practice trades first.'}</div></div></div>
+      ${worst.length ? `<div class="card gold" style="margin-bottom:18px"><div class="kick">Tips for you</div>${worst.map(x => `<p><b>${x.label} (${x.pct}%):</b> ${x.advice}</p>`).join('')}<div class="row">${FX.dueItems(P).length ? `<button class="btn gold" data-go="review">Review ${FX.dueItems(P).length} mistakes</button>` : ''}<button class="btn" data-go="flash">Flashcard drill</button></div></div>` : ''}
+      ${w.kinds.length ? `<div class="grid2"><div class="card"><div class="kick">By skill</div>${rows(w.kinds)}</div><div class="card"><div class="kick">By topic</div>${rows(w.areas, true)}</div></div>` : ''}`;
+    view.querySelectorAll('[data-mod]').forEach(b => b.onclick = () => openModule(b.dataset.mod));
+    view.querySelectorAll('[data-go]').forEach(b => b.onclick = () => go(b.dataset.go));
+  }
+
   // ---------------------------------------------------------------- journal
   function journal() {
     const j = P.journal, n = j.length, wins = j.filter(e => e.r > 0).length, tot = j.reduce((a, e) => a + (+e.r || 0), 0);
@@ -427,6 +547,7 @@
         <label>Date<input name="date" type="date" value="${today()}"></label>
         <label>Market<select name="market"><option>Gold</option><option>EUR/USD</option><option>Nasdaq</option><option>Other</option></select></label>
         <label>Side<select name="side"><option>BUY</option><option>SELL</option></select></label>
+        <label>Setup<select name="setup"><option>Bounce</option><option>Breakout + retest</option><option>Other</option></select></label>
         <label>Grade<select name="grade"><option>A+</option><option>B</option><option>C</option></select></label>
         <label>Result (R)<input name="r" type="number" step="0.1" placeholder="e.g. 2.5 or -1" required></label>
         <label>Feeling<select name="feel"><option>calm</option><option>scared</option><option>rushed</option><option>angry</option><option>excited</option></select></label>
@@ -435,12 +556,13 @@
       </form>
       <div class="jlist">${j.slice().reverse().map((e, k) => `<div class="jrow"><span>${esc(e.date)}</span><span>${esc(e.market)}</span><span>${esc(e.side)}</span><span>${esc(e.grade)}</span>
         <span class="${e.r > 0 ? 'pos' : e.r < 0 ? 'neg' : ''}">${e.r > 0 ? '+' : ''}${(+e.r).toFixed(1)}R</span><span class="${['angry', 'rushed'].includes(e.feel) ? 'neg' : ''}">${esc(e.feel)}</span><span class="note">${esc(e.note)}</span>
-        <button class="x" data-del="${n - 1 - k}" title="Delete">✕</button></div>`).join('') || '<p class="hint">No entries yet.</p>'}</div>`;
+        <button class="x" data-del="${n - 1 - k}" title="Delete">✕</button></div>`).join('') || '<p class="hint">No entries yet.</p>'}</div>${FX.journalStats(j)}`;
+    FX.drawCurve(view.querySelector('#rcurve'), j);
     view.querySelector('#jf').onsubmit = e => {
       e.preventDefault();
       const f = new FormData(e.target), r = parseFloat(String(f.get('r')).replace(',', '.'));
       if (isNaN(r)) return;
-      P.journal.push({ date: f.get('date'), market: f.get('market'), side: f.get('side'), grade: f.get('grade'), r, feel: f.get('feel'), note: f.get('note') });
+      P.journal.push({ date: f.get('date'), market: f.get('market'), side: f.get('side'), setup: f.get('setup'), grade: f.get('grade'), r, feel: f.get('feel'), note: f.get('note') });
       const d = today(); P.journalXp[d] = (P.journalXp[d] || 0) + 1; save();
       if (P.journalXp[d] <= 3) addXP(5, 'journal entry'); else checkBadges();
       journal(); side();

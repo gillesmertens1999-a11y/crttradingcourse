@@ -62,7 +62,7 @@
     const overlap = Math.max(0, Math.min(b.top, z.top) - Math.max(b.bot, z.bot));
     if (b.i1 < z.i0 - 1 || b.i0 > z.i1 + 6) return no(`That box is not around the ${name} candles. Look for the small “pause” candles right before the big move.`);
     if (overlap / zh < 0.5) return no(`Close, but your box misses most of the ${name} zone. Cover the small pause candles, from their lowest to their highest point.`);
-    if (bh > 3 * zh + 0.4) return no('Your box is much too tall. A zone is only the small pause, not the whole move.');
+    if (bh > 3 * zh + (z.slack ?? 0.4)) return no('Your box is much too tall. A zone is only the small pause, not the whole move.');
     return ok(`Yes! That is the ${name} zone: the pause right before the big move.`);
   }
   const small = (d, a, b, mid, s) => { for (let i = a; i <= b; i++) { const o = mid + (s() - 0.5) * 0.2, c = mid + (s() - 0.5) * 0.2; d[i] = K(o, Math.max(o, c) + 0.12 + s() * 0.1, Math.min(o, c) - 0.12 - s() * 0.1, c); } };

@@ -10,8 +10,11 @@ Also in the app:
 
 - **XP, ranks and badges**: climb from Rookie to Master
 - **Practice mode**: endless random charts, full trades, your own execution stats
+- **Real charts**: real gold, EUR/USD and Nasdaq setups from the last 60 days, played to the real outcome
+- **Review mistakes** (spaced repetition), **Weak spots** and **Flashcards**
+- **Session clock** and a **Before you trade** checklist
 - **Daily challenge**: one new chart a day, with a streak
-- **Journal**, **My trading plan** and a **Glossary** of every trading word
+- **Journal** with stats (R curve, results by setup, grade, market and feeling), **My trading plan** and a **Glossary**
 - **Auto-update**: the installed app updates itself
 
 Progress is saved on your computer.
@@ -57,6 +60,8 @@ npm run dist
 | `app/exams2.js` | The newer exams and the practice / daily trade generator |
 | `app/glossary.js` | Glossary words |
 | `app/brand.js` | Keeps the ownership notice visible |
+| `app/real.js` | Finds real CRT setups in real 5-minute data (same rules as the indicator) |
+| `app/features.js` | Flashcards, mistake review, weak spots, session clock, checklist, journal stats, sounds and confetti |
 | `app/lessons.js` | Lesson text (32 lessons) |
 | `app/exams.js` | The 8 chart exams |
 | `app/chart.js` | The small candlestick chart used in the exams |

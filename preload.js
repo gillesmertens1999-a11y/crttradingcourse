@@ -7,3 +7,7 @@ contextBridge.exposeInMainWorld('updater', {
   install: () => ipcRenderer.send('updater:install'),
   version: () => ipcRenderer.invoke('app:version')
 });
+
+contextBridge.exposeInMainWorld('market', {
+  get: sym => ipcRenderer.invoke('market:get', sym)
+});
