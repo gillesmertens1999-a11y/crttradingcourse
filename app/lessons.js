@@ -247,5 +247,31 @@ window.LESSONS.push(
   "<b>News</b>: no trades 30 min around red news. <b>After each trade</b>: journal it.",
   "Print it or keep it open next to your chart."],
   mem:"Your plan is your boss. Read it before every session.",
-  q:"How many markets should a beginner trade?", o:["As many as possible","1 or 2"], a:1, why:"Learn 1–2 markets really well. Each market has its own rhythm."}
+  q:"How many markets should a beginner trade?", o:["As many as possible","1 or 2"], a:1, why:"Learn 1–2 markets really well. Each market has its own rhythm."},
+ {t:"What a prop firm is", img:["pf1_challenge.png"], pts:[
+  "A <b>prop firm</b> lets you trade <b>their</b> money. First you pass a test: the <b>challenge</b>.",
+  "In the challenge you must reach a <b>profit target</b> (often 6–10%) without breaking any rule.",
+  "The two big rules: a <b>daily loss limit</b> (often 5%) and a <b>max drawdown</b> (often 10%).",
+  "Break one rule, even once, and the account is gone. You pay the fee again and start over.",
+  "Pass, and you get a funded account. You keep most of the profit (often 80–90%).",
+  "Every firm has its own numbers. <b>Read the rules of YOUR firm</b> before the first trade."],
+  mem:"The rules matter more than the profit target.",
+  q:"You hit the profit target but broke the daily loss limit on one day. Did you pass?", o:["Yes, the target is reached","No, one broken rule = the account is gone"], a:1, why:"One broken rule ends the challenge, whatever your profit."},
+ {t:"Daily loss limit and drawdown", img:["pf2_daily_stop.png","pf3_trailing.png"], pts:[
+  "<b>Daily loss limit</b>: how much you may lose in one day. 5% of $100,000 = $5,000.",
+  "It counts <b>open trades too</b>. A trade floating at −$5,000 breaks the rule, even if you never close it there.",
+  "<b>Max drawdown</b>: how far the account may ever drop. 10% of $100,000 = the account may never go under $90,000.",
+  "<b>Trailing drawdown</b> (common at futures firms): the floor follows your <b>best balance</b> up, never down. $3,000 trailing and a best of $103,200 = floor at $100,200.",
+  "So make your <b>own daily stop</b> much smaller than the firm's, for example −2%."],
+  mem:"Stop yourself long before the firm stops you.",
+  q:"Daily loss limit $5,000. You are down $4,200 today and see a setup that risks $1,000.", o:["Take it, it's a good setup","Skip it: one loss would break the limit"], a:1, why:"$4,200 + $1,000 = $5,200. One loss and the account is gone. Done for today."},
+ {t:"How to pass (and stay funded)", img:["pf1_challenge.png"], pts:[
+  "Risk <b>0.5–1% per trade</b>. Then even 5 losses in a row stay far from the limits.",
+  "Your own rules: stop after <b>2 losses</b> or <b>−2%</b> in a day.",
+  "<b>Don't rush the target.</b> Most people fail by trading bigger to pass faster.",
+  "<b>No trades around red news</b>. Many firms forbid it, and spreads can hit your stop.",
+  "After you pass, trade <b>the same way</b>. Same size, same setups, same hours.",
+  "Treat the challenge fee as the price of a lesson, not as money you must win back."],
+  mem:"Pass slowly. Small risk, same rules, every day.",
+  q:"You are at +7% with a +8% target. What do you do?", o:["Double the size to finish today","Keep the same size and the same rules"], a:1, why:"Doubling the size is how most challenges are lost right before the finish."}
 );

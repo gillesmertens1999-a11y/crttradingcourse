@@ -21,6 +21,7 @@
     "appId": "com.crt.tradingcourse",
     "productName": "CRT Trading Course",
     "files": [
+      "assets/**/*",
       "main.js",
       "preload.js",
       "app/**/*",

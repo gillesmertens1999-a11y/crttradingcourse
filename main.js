@@ -1,11 +1,14 @@
 // © 2026 MrtnsTrades · CRT Trading Course™ · All rights reserved. See LICENSE.
-// Electron entry point: opens the course window and keeps the installed app up to date.
-const { app, BrowserWindow, Menu, shell, ipcMain, net } = require('electron');
+// Electron entry point: opens the course window, keeps the installed app up to date,
+// and sends session reminders (optionally from the system tray when the window is closed).
+const { app, BrowserWindow, Menu, shell, ipcMain, net, Notification, Tray, nativeImage } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const { autoUpdater } = require('electron-updater');
 
-let win = null;
+let win = null, tray = null, quitting = false;
+const PORTABLE = !!process.env.PORTABLE_EXECUTABLE_DIR;
+const START_HIDDEN = process.argv.includes('--hidden');
 const send = status => { if (win && !win.isDestroyed()) win.webContents.send('updater:status', status); };
 
 function createWindow() {
@@ -30,7 +33,75 @@ function createWindow() {
     return { action: 'deny' };
   });
   win.loadFile(path.join(__dirname, 'app', 'index.html'));
+  if (START_HIDDEN && rem.tray) win.once('ready-to-show', () => win.hide());
+  // with "keep running in the tray" on, closing the window only hides it, so reminders keep coming
+  win.on('close', e => {
+    if (quitting || !rem.tray) return;
+    e.preventDefault(); win.hide();
+    if (!rem.trayHintShown && Notification.isSupported()) { new Notification({ title: 'CRT Trading Course™', body: rem.text.trayHint || 'Still running in the tray for your reminders.' }).show(); rem.trayHintShown = true; saveRem(); }
+  });
 }
+function showWin(page) {
+  if (!win || win.isDestroyed()) createWindow();
+  win.show(); win.focus();
+  if (page) win.webContents.send('app:open', page);
+}
+
+// ---- session reminders
+const REM_FILE = () => path.join(app.getPath('userData'), 'reminders.json');
+const TEXT = { london: 'London opens soon', ny: 'New York opens soon', nasdaq: 'The Nasdaq opens soon', body: 'Time for your pre-session checklist.' };
+let rem = { london: false, ny: false, nasdaq: false, before: 15, tray: false, startup: false, text: {}, trayHintShown: false };
+function loadRem() { try { rem = { ...rem, ...JSON.parse(fs.readFileSync(REM_FILE(), 'utf8')) }; } catch { /* first run */ } }
+function saveRem() { try { fs.writeFileSync(REM_FILE(), JSON.stringify(rem)); } catch { /* ignore */ } }
+const OPENS = [
+  { id: 'london', tz: 'Europe/London', h: 8, m: 0 },
+  { id: 'ny', tz: 'America/New_York', h: 8, m: 0 },
+  { id: 'nasdaq', tz: 'America/New_York', h: 9, m: 30 }
+];
+const fired = new Set();
+function zoneNow(tz) {
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: tz, weekday: 'short', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date()).map(x => [x.type, x.value]));
+  return { day: `${p.year}-${p.month}-${p.day}`, wd: p.weekday, min: +p.hour * 60 + +p.minute };
+}
+function checkReminders() {
+  for (const o of OPENS) {
+    if (!rem[o.id]) continue;
+    const z = zoneNow(o.tz), at = o.h * 60 + o.m - rem.before, key = o.id + z.day;
+    if (z.wd === 'Sat' || z.wd === 'Sun' || fired.has(key)) continue;
+    if (z.min >= at && z.min < at + 5) {                   // fire once, inside a 5-minute window (the PC may have been asleep)
+      fired.add(key);
+      if (!Notification.isSupported()) continue;
+      const n = new Notification({ title: rem.text[o.id] || TEXT[o.id], body: rem.text.body || TEXT.body });
+      n.on('click', () => showWin('checklist')); n.show();
+    }
+  }
+}
+function applyTray() {
+  if (rem.tray && !tray) {
+    const icon = nativeImage.createFromPath(path.join(__dirname, 'assets', 'tray.png'));
+    tray = new Tray(icon); tray.setToolTip('CRT Trading Course™');
+    tray.setContextMenu(Menu.buildFromTemplate([{ label: rem.text.open || 'Open', click: () => showWin() }, { label: rem.text.quit || 'Quit', click: () => { quitting = true; app.quit(); } }]));
+    tray.on('click', () => showWin());
+  } else if (!rem.tray && tray) { tray.destroy(); tray = null; }
+}
+function applyStartup() {
+  if (PORTABLE || !app.isPackaged) return;                // the portable .exe moves around, so it can't start with Windows
+  app.setLoginItemSettings({ openAtLogin: !!(rem.startup && rem.tray), args: ['--hidden'] });
+}
+ipcMain.handle('reminders:get', () => ({ ...rem, canStartup: !PORTABLE && app.isPackaged }));
+ipcMain.handle('reminders:set', (_e, r) => {
+  const keep = ['london', 'ny', 'nasdaq', 'tray', 'startup'];
+  for (const k of keep) if (k in r) rem[k] = !!r[k];
+  if ([5, 10, 15, 30, 60].includes(r.before)) rem.before = r.before;
+  if (r.text && typeof r.text === 'object') rem.text = Object.fromEntries(Object.entries(r.text).filter(([, v]) => typeof v === 'string').map(([k, v]) => [k, v.slice(0, 200)]));
+  saveRem(); applyTray(); applyStartup();
+  return { ...rem, canStartup: !PORTABLE && app.isPackaged };
+});
+ipcMain.handle('reminders:test', () => {
+  if (!Notification.isSupported()) return false;
+  const n = new Notification({ title: rem.text.london || TEXT.london, body: rem.text.body || TEXT.body });
+  n.on('click', () => showWin('checklist')); n.show(); return true;
+});
 
 // ---- auto-update: only for the installed app (the portable .exe cannot update itself)
 function setupUpdater() {
@@ -70,7 +141,17 @@ ipcMain.handle('market:get', async (_e, sym) => {
     throw e;
   }
 });
-ipcMain.on('updater:install', () => autoUpdater.quitAndInstall());
+ipcMain.on('updater:install', () => { quitting = true; autoUpdater.quitAndInstall(); });
 
-app.whenReady().then(() => { createWindow(); setupUpdater(); });
-app.on('window-all-closed', () => app.quit());
+// one copy of the app at a time: opening it again just shows the window
+if (!app.requestSingleInstanceLock()) app.quit();
+else {
+  app.on('second-instance', () => showWin());
+  app.setAppUserModelId('com.crt.tradingcourse');   // Windows needs this to show notifications
+  app.on('before-quit', () => { quitting = true; });
+  app.whenReady().then(() => {
+    loadRem(); createWindow(); setupUpdater(); applyTray(); applyStartup();
+    setInterval(checkReminders, 20 * 1000); checkReminders();
+  });
+  app.on('window-all-closed', () => { if (!rem.tray) app.quit(); });
+}

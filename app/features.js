@@ -192,6 +192,34 @@
         <span class="tln" data-l="${window.t ? window.t('now') : 'now'}" style="left:${nowPct}%"></span></div></div>
       <div class="grid2" style="margin-top:18px"><div class="card">${rows}</div>
       <div class="card gold"><div class="kick">Good to know today</div><ul class="lead"><li>Busiest hours: when London and New York are both open.</li><li>US news usually comes out at <b>${nyNews}</b> your time.</li><li>The Nasdaq (US stocks) opens at <b>${nasdaq}</b> your time.</li><li>Fake moves are more common in quiet hours.</li></ul></div></div>`;
+    F.reminderCard(ctx);
+  };
+
+  // ================================================================ session reminders (installed app only)
+  const tt = s => (window.t ? window.t(s) : s);
+  F.reminderTexts = () => ({ london: tt('London opens soon'), ny: tt('New York opens soon'), nasdaq: tt('The Nasdaq opens soon'), body: tt('Time for your pre-session checklist.'),
+    trayHint: tt('Still running in the tray for your reminders. Right-click the tray icon to quit.'), open: tt('Open the app'), quit: tt('Quit') });
+  F.reminderCard = async ctx => {
+    const card = document.createElement('div'); card.className = 'card'; card.style.marginTop = '18px';
+    ctx.view.appendChild(card);
+    if (!window.reminders) { card.innerHTML = '<div class="kick">Reminders</div><p class="hint">Reminders before the London and New York open work in the installed Windows app.</p>'; return; }
+    const r = await window.reminders.get();
+    const box = (id, label, hint) => `<label class="remrow"><input type="checkbox" data-r="${id}" ${r[id] ? 'checked' : ''}><span><b>${label}</b>${hint ? `<small>${hint}</small>` : ''}</span></label>`;
+    const at = (tz, h, m) => { const now = new Date(); for (let i = 0; i < 96; i++) { const d = new Date(now); d.setHours(0, i * 15, 0, 0); const p = partsIn(tz, d); if (Math.abs(p.h - (h + m / 60)) < 0.01) return hm(d); } return ''; };
+    card.innerHTML = `<div class="kick">Reminders</div><p class="lead">A Windows notification before the market opens. Click it to open your pre-session checklist.</p>
+      <div class="remgrid">${box('london', 'London open', at('Europe/London', 8, 0) + ' ' + tt('your time'))}${box('ny', 'New York open', at('America/New_York', 8, 0) + ' ' + tt('your time'))}${box('nasdaq', 'Nasdaq open', at('America/New_York', 9, 30) + ' ' + tt('your time'))}</div>
+      <div class="row" style="align-items:center"><span>Remind me</span><select id="rbefore">${[5, 10, 15, 30, 60].map(n => `<option value="${n}" ${r.before === n ? 'selected' : ''}>${n} min</option>`).join('')}</select><span>before</span></div>
+      <div class="remgrid">${box('tray', 'Keep running in the tray', 'Closing the window keeps the app in the tray, so reminders still come.')}${r.canStartup ? box('startup', 'Start with Windows', 'Starts quietly in the tray when your PC starts.') : ''}</div>
+      <div class="row"><button class="btn" id="rtest">Send a test reminder</button><span class="hint" id="rmsg"></span></div>`;
+    const read = () => { const o = { before: +card.querySelector('#rbefore').value, text: F.reminderTexts() }; card.querySelectorAll('[data-r]').forEach(c => { o[c.dataset.r] = c.checked; }); return o; };
+    const msg = s => { card.querySelector('#rmsg').textContent = tt(s); };
+    card.addEventListener('change', async () => {
+      const o = read(); if (!o.tray) o.startup = false;
+      const back = await window.reminders.set(o); const st = card.querySelector('[data-r="startup"]'); if (st) { st.checked = !!back.startup; st.disabled = !back.tray; }
+      msg('Saved ✓');
+    });
+    const st = card.querySelector('[data-r="startup"]'); if (st) st.disabled = !r.tray;
+    card.querySelector('#rtest').onclick = async () => { await window.reminders.set(read()); msg(await window.reminders.test() ? 'Sent. Check the bottom-right corner of your screen.' : 'Windows notifications are turned off for this app.'); };
   };
 
   // ================================================================ pre-session checklist

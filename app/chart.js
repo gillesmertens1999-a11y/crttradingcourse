@@ -46,6 +46,7 @@
       this.xlabels = opts.xlabels || [];   // [{i, text}] clock along the bottom
       this.title = opts.title || '';       // big label top-left, e.g. '4H chart'
       this.vlines = [];                    // [{i, label, color}]
+      this.segs = [];                      // [{i0, i1, price, color, label}] short horizontal lines (e.g. one 4H range at a time)
       this.pad.b = this.xlabels.length ? 30 : 14;
       this.draw();
     }
@@ -68,6 +69,7 @@
       for (const c of this.candles) { lo = Math.min(lo, c.l); hi = Math.max(hi, c.h); }
       for (const l of this.lines) { lo = Math.min(lo, l.price); hi = Math.max(hi, l.price); }
       for (const z of this.zones) { lo = Math.min(lo, z.bot); hi = Math.max(hi, z.top); }
+      for (const l of this.segs || []) { lo = Math.min(lo, l.price); hi = Math.max(hi, l.price); }
       const p = (hi - lo) * 0.08 || 1;
       return [lo - p, hi + p];
     }
@@ -132,6 +134,12 @@
       g.font = '12px Figtree, system-ui, sans-serif';
       for (const t of this.xlabels || []) { const xx = this.x(t.i); g.strokeStyle = C.grid; g.beginPath(); g.moveTo(xx, this.pad.t); g.lineTo(xx, H - this.pad.b); g.stroke(); g.fillStyle = C.text; g.textAlign = 'center'; g.fillText(t.text, xx, H - 14); g.textAlign = 'left'; }
       for (const v of this.vlines || []) { const xx = this.x(v.i) - this.cw() / 2; g.strokeStyle = v.color; g.lineWidth = 1.5; g.setLineDash([5, 4]); g.beginPath(); g.moveTo(xx, this.pad.t); g.lineTo(xx, H - this.pad.b); g.stroke(); g.setLineDash([]); if (v.label) tagAt(g, xx + 4, this.pad.t + 14, v.label, v.color, 'left'); }
+      // segments
+      for (const sg of this.segs || []) {
+        const x0 = this.x(sg.i0) - this.cw() / 2, x1 = this.x(sg.i1) + this.cw() / 2, yy = Math.round(this.y(sg.price)) + 0.5;
+        g.strokeStyle = sg.color; g.lineWidth = 1.5; g.setLineDash([]); g.beginPath(); g.moveTo(x0, yy); g.lineTo(x1, yy); g.stroke();
+        if (sg.label) { g.font = '600 10px Inter, sans-serif'; g.fillStyle = sg.color; g.textAlign = 'left'; g.fillText(window.I18N ? window.I18N.tr(sg.label) : sg.label, x0 + 3, yy - 4); }
+      }
       // zones
       for (const z of this.zones) {
         const x0 = z.i0 == null ? this.pad.l : this.x(z.i0) - this.cw() / 2;

@@ -213,3 +213,12 @@ table.st td { padding: 7px 4px; border-bottom: 1px solid var(--border); }
 .wrow.clk:hover b { color: var(--gold-t); }
 .wp { font-weight: 700; text-align: right; }
 .lang { background: var(--surface); border: 1px solid var(--border); border-radius: 999px; color: var(--ink); padding: 6px 10px; font: inherit; font-size: 13px; }
+
+/* backtest */
+.btscore { display: flex; gap: 8px; }
+.btscore span { flex: 1; background: var(--raised); border: 1px solid var(--border); border-radius: 12px; padding: 8px 10px; font-size: 12px; color: var(--mut); }
+.btscore b { display: block; font-size: 20px; color: var(--ink); }
+.remgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin: 12px 0; }
+.remrow { display: flex; gap: 10px; align-items: flex-start; background: var(--raised); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; cursor: pointer; }
+.remrow input { margin-top: 3px; accent-color: var(--gold); }
+.remrow small { display: block; color: var(--mut); font-size: 12px; margin-top: 2px; }

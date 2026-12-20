@@ -190,6 +190,29 @@
     };
   }
 
+  // ---------------------------------------------------------------- Prop firm rules
+  function propExam() {
+    return {
+      title: 'Exam: Prop firm rules', intro: 'Daily loss limit, drawdown, and how to pass without blowing the account.',
+      tasks: [
+        { kind: 'number', q: 'Your challenge account is <b>$100,000</b> and the daily loss limit is <b>5%</b>. How many dollars may you lose in one day, at most?',
+          check: v => Math.abs(v - 5000) < 1 ? ok('Correct: 5% of $100,000 = $5,000.') : no('5% of $100,000: 100,000 × 0.05.'), answerText: () => '$5,000' },
+        { kind: 'choice', q: 'You are down <b>$4,200</b> today. The daily limit is <b>$5,000</b>. A good setup appears that risks <b>$1,000</b>.', options: ['Take it', 'Skip it and stop for today'], answer: 1,
+          wrong: ['$4,200 + $1,000 = $5,200. If it loses, the account is gone. A good setup does not change the maths.', null], why: 'One loss would break the limit. Done for today.' },
+        { kind: 'choice', q: 'An open trade is at <b>−$5,100</b> but you have not closed it. The daily limit is $5,000. Is the rule broken?', options: ['No, only closed trades count', 'Yes, open losses count too'], answer: 1,
+          wrong: ['Most firms count your open (floating) loss. The rule breaks the moment it is touched.', null], why: 'Open trades count too.' },
+        { kind: 'number', q: 'Trailing drawdown of <b>$3,000</b>. Your best balance so far was <b>$102,500</b>. Where is your floor now (in $)?',
+          check: v => Math.abs(v - 99500) < 1 ? ok('Correct: $102,500 − $3,000 = $99,500.') : no('The floor is $3,000 under your best balance: 102,500 − 3,000.'), answerText: () => '$99,500' },
+        { kind: 'choice', q: 'With a 5% daily limit, how much do you risk per trade?', options: ['0.5–1%', '5%'], answer: 0,
+          wrong: [null, 'At 5% one loss ends the day, and one bad fill ends the account.'], why: 'Small risk keeps you far from the limits, even after a losing streak.' },
+        { kind: 'choice', q: 'You are at <b>+7%</b>. The target is <b>+8%</b>. What do you do?', options: ['Double the size to finish today', 'Same size, same rules'], answer: 1,
+          wrong: ['Doubling the size is how most challenges are lost right before the finish.', null], why: 'Pass slowly. Small risk, same rules, every day.' },
+        { kind: 'choice', q: 'Red news (NFP) comes out in 10 minutes. You are in a challenge.', options: ['Wait until well after the news', 'Trade the spike, it moves fast'], answer: 0,
+          wrong: [null, 'Many firms forbid news trading, and the spread alone can hit your stop.'], why: 'No new trades around red news.' }
+      ]
+    };
+  }
+
   // ---------------------------------------------------------------- Practice trade (practice mode + daily challenge)
   // Builds a full CRT setup. dir = 'BUY' or 'SELL'. win decides how the chart continues after the entry.
   function scenario(r, dir, win) {
@@ -278,7 +301,7 @@
     daily(dateStr) { let h = 2166136261; for (const ch of dateStr) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; } const r = rng(h); return practiceTasks(scenario(r, r() < 0.5 ? 'BUY' : 'SELL', r() < 0.5), `Daily challenge · ${dateStr}`); }
   };
 
-  window.EXAMS2 = { candlesExam, sessionsExam, topdownExam, psychExam, newsExam, planExam };
+  window.EXAMS2 = { candlesExam, sessionsExam, topdownExam, psychExam, newsExam, planExam, propExam };
   practice.tasks = practiceTasks;   // used by real-chart practice
   window.PRACTICE = practice;
 })();

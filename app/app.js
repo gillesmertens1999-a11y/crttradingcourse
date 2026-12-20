@@ -22,6 +22,7 @@
       { id: 'psych', t: 'Psychology & journal', s: 'Fear, greed, FOMO, revenge', lessons: [26, 27], exam: () => E2.psychExam() },
       { id: 'news', t: 'News events', s: 'CPI, NFP, FOMC', lessons: [28, 29], exam: () => E2.newsExam() },
       { id: 'plan', t: 'Your trading plan', s: 'Your own rules on one page', lessons: [30, 31], exam: () => E2.planExam() },
+      { id: 'prop', t: 'Prop firm rules', s: 'Daily loss limit, drawdown, passing', lessons: [32, 33, 34], exam: () => E2.propExam() },
       { id: 'final', t: 'Final exam', s: 'The full setup, start to finish', lessons: [], exam: () => E1.finalExam() }] }
   ];
   const MODS = LEVELS.flatMap(l => l.mods.map(m => ({ ...m, level: l.n })));
@@ -88,12 +89,12 @@
   // ---------------------------------------------------------------- top bar (hubs) + sub-tab pills
   const HUBS = [['home', 'Home'], ['course', 'Course'], ['train', 'Practice'], ['tools', 'Tools'], ['profile', 'Profile']];
   let active = 'home';
-  const hubOf = r => r === 'home' ? 'home' : r === 'profile' ? 'profile' : ['practice', 'real', 'daily', 'flash', 'review', 'weak'].includes(r) ? 'train' : ['session', 'checklist', 'journal', 'planpage', 'glossary'].includes(r) ? 'tools' : 'course';
+  const hubOf = r => r === 'home' ? 'home' : r === 'profile' ? 'profile' : ['practice', 'real', 'backtest', 'daily', 'flash', 'review', 'weak'].includes(r) ? 'train' : ['session', 'checklist', 'journal', 'planpage', 'glossary'].includes(r) ? 'tools' : 'course';
   const levelOf = r => /^level\d$/.test(r) ? +r.slice(5) : ((MODS[midx(r)] || {}).level || 1);
   const levelOpen = n => { const l = LEVELS[n - 1]; return unlocked(midx(l.mods[0].id)); };
   function subsFor(h) {
     if (h === 'course') return LEVELS.map(l => [`level${l.n}`, `Level ${l.n} · ${l.t}`, levelOpen(l.n)]);
-    if (h === 'train') { const due = FX.dueItems(P).length; return [['practice', 'Practice mode', true], ['real', 'Real charts', true], ['daily', 'Daily challenge', true], ['flash', 'Flashcards', true], ['review', `Review mistakes${due ? ' · ' + due : ''}`, true], ['weak', 'Weak spots', true]]; }
+    if (h === 'train') { const due = FX.dueItems(P).length; return [['practice', 'Practice mode', true], ['real', 'Real charts', true], ['backtest', 'Backtest', true], ['daily', 'Daily challenge', true], ['flash', 'Flashcards', true], ['review', `Review mistakes${due ? ' · ' + due : ''}`, true], ['weak', 'Weak spots', true]]; }
     if (h === 'tools') return [['session', 'Session clock', true], ['checklist', 'Before you trade', true], ['journal', 'Journal', true], ['planpage', 'My plan', true], ['glossary', 'Glossary', true]];
     if (h === 'profile') return [['profile', 'Profile & badges', true]];
     return [['home', 'Overview', true]];
@@ -144,6 +145,7 @@
     if (/^level\d$/.test(where)) levelPage(+where.slice(5));
     else if (where === 'session') FX.sessionPage(ctx);
     else if (where === 'checklist') FX.checklistPage(ctx);
+    else if (where === 'backtest') window.BACKTEST.page(ctx);
     else ({ home, practice, real: realPage, daily, flash, review, weak, journal, planpage, glossary, profile }[where] || home)();
     side(); top(); view.scrollTop = 0;
   }
@@ -200,6 +202,9 @@
           <span class="pill ${ok ? 'ok' : nextUp ? 'go' : ''}">${ok ? `Passed ${P.passed[m.id].score}/${P.passed[m.id].total}` : nextUp ? 'Up next' : 'Locked'}</span></button>`; }).join('')}</div>`;
     view.querySelectorAll('[data-mod]').forEach(b => b.onclick = () => openModule(b.dataset.mod));
   }
+
+  // "5,000", "$5000", "2,5" and "2.5" all read as numbers
+  const readNum = raw => { let x = String(raw).replace(/[$€\s]/g, ''); x = /^-?\d{1,3}([.,]\d{3})+$/.test(x) ? x.replace(/[.,]/g, '') : x.replace(',', '.'); return x === '' ? NaN : Number(x); };
 
   // ---------------------------------------------------------------- lessons
   function lesson(id, li) {
@@ -335,7 +340,7 @@
       if (t.kind === 'candle') ctl = '<div class="hint">👆 Click a candle on the chart.</div>';
       if (t.kind === 'price') ctl = '<div class="hint">👆 Click on the chart at the right price. The line under your mouse shows the price.</div>';
       if (t.kind === 'box') ctl = '<div class="hint">👆 Click and hold, drag a box on the chart, then let go. You can draw it again.</div>';
-      if (t.kind === 'number') ctl = '<div class="row"><input class="num" id="numIn" type="number" step="0.1" inputmode="decimal"><button class="btn gold" id="numGo">Check</button></div>';
+      if (t.kind === 'number') ctl = '<div class="row"><input class="num" id="numIn" type="text" inputmode="decimal" autocomplete="off"><button class="btn gold" id="numGo">Check</button></div>';
       if (t.kind === 'replay') ctl = `<div class="row"><button class="btn" id="nc">Next candle ▶</button></div><div class="row"><button class="btn buy" id="pb">BUY now</button><button class="btn sell" id="ps">SELL now</button></div><div class="hint">Press “Next candle” to move forward one candle at a time.</div>`;
       if (t.kind === 'show') ctl = `<div class="q">${t.text(S)}</div>`;
       panel.innerHTML = `${dots()}<div class="kick">${ex.title} · task ${k + 1} of ${ex.tasks.length}</div><div class="q">${q}</div>${ctl}
@@ -350,7 +355,7 @@
         grade(r ? { ok: true, msg: t.why } : { ok: false, msg: (t.wrong && t.wrong[i]) || 'Not this one. Look again.' });
       };
       if (t.kind === 'number') {
-        const goN = () => { const v = parseFloat(panel.querySelector('#numIn').value.replace(',', '.')); if (isNaN(v)) return fb('no', 'Type a number first.'); grade(t.check(v, chart, S)); };
+        const goN = () => { const v = readNum(panel.querySelector('#numIn').value); if (isNaN(v)) return fb('no', 'Type a number first.'); grade(t.check(v, chart, S)); };
         panel.querySelector('#numGo').onclick = goN;
         panel.querySelector('#numIn').onkeydown = e => { if (e.key === 'Enter') goN(); };
       }
@@ -444,7 +449,7 @@
 
   // ---------------------------------------------------------------- shared context for features.js
   const ctx = { get P() { return P; }, save, addXP, toast, esc, runExam, go, view, L, MODS, midx };
-  const areaName = a => a === 'practice' ? 'Practice mode' : a === 'real' ? 'Real charts' : a === 'daily' ? 'Daily challenge' : a === 'flash' ? 'Flashcards' : a === 'lesson' ? 'Lesson quick checks' : a === 'review' ? 'Review' : ((MODS[midx(a)] || {}).t || a);
+  const areaName = a => a === 'practice' ? 'Practice mode' : a === 'real' ? 'Real charts' : a === 'backtest' ? 'Backtest' : a === 'daily' ? 'Daily challenge' : a === 'flash' ? 'Flashcards' : a === 'lesson' ? 'Lesson quick checks' : a === 'review' ? 'Review' : ((MODS[midx(a)] || {}).t || a);
 
   // ---------------------------------------------------------------- real charts
   const realCache = {};
@@ -632,4 +637,5 @@
   checkBadges();
   go('home');
   window.I18N.start();
+  if (window.reminders) { window.reminders.onOpen(p => go(p)); window.reminders.set({ text: FX.reminderTexts() }); } // notification texts in the chosen language
 })();
