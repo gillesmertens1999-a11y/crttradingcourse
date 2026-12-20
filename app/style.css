@@ -195,7 +195,7 @@ h3 { font-size: 17px; margin: 18px 0 8px; font-weight: 600; }
 .tlb { position: absolute; height: 26px; border-radius: 8px; color: #fff; font-style: normal; font-size: 12px; font-weight: 600; padding: 4px 8px; overflow: hidden; white-space: nowrap; }
 .tln { position: absolute; top: 18px; bottom: 0; width: 2px; background: var(--ink); }
 .tln::after { content: attr(data-l); position: absolute; top: -18px; left: 4px; font-size: 11px; color: var(--ink); }
-.srow { display: grid; grid-template-columns: 12px 140px 70px 1fr; gap: 12px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border); }
+.srow { display: grid; grid-template-columns: 12px 140px minmax(70px, max-content) 1fr; gap: 12px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border); }
 .srow:last-child { border-bottom: 0; }
 .sdot { width: 12px; height: 12px; border-radius: 50%; }
 .checks { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; }

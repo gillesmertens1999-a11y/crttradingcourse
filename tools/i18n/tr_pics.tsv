@@ -1,0 +1,222 @@
+BUY here (low)	BUY hier (low)	BUY ici (bas)	BUY hier (Tief)	BUY aquí (mínimo)
+SELL here (high)	SELL hier (high)	SELL ici (haut)	SELL hier (Hoch)	SELL aquí (máximo)
+BUY  =  you win if price goes UP	BUY  =  je wint als de prijs STIJGT	BUY  =  tu gagnes si le prix MONTE	BUY  =  du gewinnst, wenn der Preis STEIGT	BUY  =  ganas si el precio SUBE
+BUY back here (low)	Hier terugkopen (low)	Racheter ici (bas)	Hier zurückkaufen (Tief)	Recomprar aquí (mínimo)
+SELL  =  you win if price goes DOWN	SELL  =  je wint als de prijs DAALT	SELL  =  tu gagnes si le prix BAISSE	SELL  =  du gewinnst, wenn der Preis FÄLLT	SELL  =  ganas si el precio BAJA
+CLOSE	CLOSE	CLÔTURE	SCHLUSS	CIERRE
+OPEN	OPEN	OUVERTURE	ERÖFFNUNG	APERTURA
+HIGH (top of wick)	HIGH (top van de wick)	HAUT (sommet de la mèche)	HOCH (Spitze des Dochts)	MÁXIMO (punta de la mecha)
+LOW (bottom of wick)	LOW (onderkant van de wick)	BAS (bas de la mèche)	TIEF (Ende des Dochts)	MÍNIMO (base de la mecha)
+body	body	corps	Körper	cuerpo
+wick	wick	mèche	Docht	mecha
+GREEN = price went UP	GROEN = prijs ging OMHOOG	VERT = le prix est MONTÉ	GRÜN = Preis ist GESTIEGEN	VERDE = el precio SUBIÓ
+RED = price went DOWN	ROOD = prijs ging OMLAAG	ROUGE = le prix a BAISSÉ	ROT = Preis ist GEFALLEN	ROJO = el precio BAJÓ
+{#} candle on {#}H	{#} candle op {#}H	{#} bougie en {#}H	{#} Kerze im {#}H	{#} vela en {#}H
+= the same hour as {#} candles on {#}m	= hetzelfde uur als {#} candles op {#}m	= la même heure que {#} bougies en {#}m	= dieselbe Stunde wie {#} Kerzen im {#}m	= la misma hora que {#} velas en {#}m
+Big timeframe = the map.   Small timeframe = the street.	Grote timeframe = de kaart.   Kleine timeframe = de straat.	Grande unité = la carte.   Petite unité = la rue.	Große Zeiteinheit = die Karte.   Kleine = die Straße.	Temporalidad grande = el mapa.   Pequeña = la calle.
+UP trend	UPTREND	Tendance HAUSSIÈRE	AUFWÄRTStrend	Tendencia ALCISTA
+higher highs + higher lows	hogere highs + hogere lows	hauts plus hauts + bas plus hauts	höhere Hochs + höhere Tiefs	máximos más altos + mínimos más altos
+DOWN trend	DOWNTREND	Tendance BAISSIÈRE	ABWÄRTStrend	Tendencia BAJISTA
+lower highs + lower lows	lagere highs + lagere lows	hauts plus bas + bas plus bas	tiefere Hochs + tiefere Tiefs	máximos más bajos + mínimos más bajos
+SIDEWAYS	ZIJWAARTS	LATÉRAL	SEITWÄRTS	LATERAL
+same highs, same lows	zelfde highs, zelfde lows	mêmes hauts, mêmes bas	gleiche Hochs, gleiche Tiefs	mismos máximos, mismos mínimos
+BREAK: closes under the last higher low	BREUK: sluit onder de laatste higher low	CASSURE : clôture sous le dernier plus bas plus haut	BRUCH: schließt unter dem letzten höheren Tief	RUPTURA: cierra bajo el último mínimo más alto
+The up trend is over when price closes under its last higher low	De uptrend is voorbij als de prijs onder zijn laatste higher low sluit	La tendance haussière est finie quand le prix clôture sous son dernier plus bas plus haut	Der Aufwärtstrend ist vorbei, wenn der Preis unter seinem letzten höheren Tief schließt	La tendencia alcista acaba cuando el precio cierra bajo su último mínimo más alto
+Up trend → broken → now look for lower highs (down trend)	Uptrend → gebroken → zoek nu lagere highs (downtrend)	Haussière → cassée → cherche maintenant des hauts plus bas (baissière)	Aufwärtstrend → gebrochen → jetzt tiefere Hochs suchen (Abwärtstrend)	Alcista → rota → ahora busca máximos más bajos (bajista)
+stop	stop	stop	Stop	stop
+Many traders put their STOP just under the same low.	Veel traders zetten hun STOP net onder dezelfde low.	Beaucoup de traders mettent leur STOP juste sous le même bas.	Viele Trader setzen ihren STOP knapp unter dasselbe Tief.	Muchos traders ponen su STOP justo debajo del mismo mínimo.
+Big players know this. That pile of stops is what they hunt.	Grote spelers weten dit. Op die stapel stops jagen ze.	Les gros joueurs le savent. C'est ce tas de stops qu'ils chassent.	Große Spieler wissen das. Diesen Stop-Haufen jagen sie.	Los grandes lo saben. Ese montón de stops es lo que cazan.
+Equal lows = a pool of stop losses ("liquidity")	Gelijke lows = een pool stop losses ("liquiditeit")	Bas égaux = une réserve de stop loss (« liquidité »)	Gleiche Tiefs = ein Pool aus Stop-Losses („Liquidität“)	Mínimos iguales = una bolsa de stop loss («liquidez»)
+{#}%  (the middle)	{#}%  (het midden)	{#} %  (le milieu)	{#} %  (die Mitte)	{#} %  (el medio)
+Candle {#} = the RANGE (on {#}m, {#}H, {#}H or {#}D)	Candle {#} = de RANGE (op {#}m, {#}H, {#}H of {#}D)	Bougie {#} = le RANGE (en {#}m, {#}H, {#}H ou {#}D)	Kerze {#} = die RANGE (im {#}m, {#}H, {#}H oder {#}D)	Vela {#} = el RANGO (en {#}m, {#}H, {#}H o {#}D)
+We only care about {#} prices: its high, its low and its middle.	Alleen {#} prijzen tellen: zijn high, zijn low en zijn midden.	Seuls {#} prix comptent : son haut, son bas et son milieu.	Nur {#} Preise zählen: ihr Hoch, ihr Tief und ihre Mitte.	Solo importan {#} precios: su máximo, su mínimo y su medio.
+SWEEP  ✓	SWEEP  ✓	SWEEP  ✓	SWEEP  ✓	SWEEP  ✓
+wick goes under, candle closes back INSIDE	wick gaat eronder, candle sluit weer BINNEN	la mèche passe dessous, la bougie clôture DEDANS	Docht geht darunter, Kerze schließt wieder INNEN	la mecha pasa por debajo, la vela cierra DENTRO
+stop hunt	stop hunt	chasse aux stops	Stop-Hunt	caza de stops
+BREAKOUT  ✗	BREAKOUT  ✗	CASSURE  ✗	BREAKOUT  ✗	RUPTURA  ✗
+candle CLOSES under the low = real move down	candle SLUIT onder de low = echte beweging omlaag	la bougie CLÔTURE sous le bas = vraie baisse	Kerze SCHLIESST unter dem Tief = echte Abwärtsbewegung	la vela CIERRA bajo el mínimo = bajada real
+EXPENSIVE half  (premium)  →  good place to SELL	DURE helft  (premium)  →  goede plek om te SELLEN	Moitié CHÈRE  (premium)  →  bon endroit pour VENDRE	TEURE Hälfte  (Premium)  →  guter Ort zum VERKAUFEN	Mitad CARA  (premium)  →  buen sitio para VENDER
+CHEAP half  (discount)  →  good place to BUY	GOEDKOPE helft  (discount)  →  goede plek om te BUYEN	Moitié BON MARCHÉ  (discount)  →  bon endroit pour ACHETER	GÜNSTIGE Hälfte  (Discount)  →  guter Ort zum KAUFEN	Mitad BARATA  (descuento)  →  buen sitio para COMPRAR
+Where is price inside the range?	Waar zit de prijs in de range?	Où est le prix dans le range ?	Wo ist der Preis in der Range?	¿Dónde está el precio dentro del rango?
+Buy low, sell high: buys are better under the {#}%, sells are better above it.	Laag kopen, hoog verkopen: buys zijn beter onder het {#}%, sells erboven.	Acheter bas, vendre haut : achats sous les {#} %, ventes au-dessus.	Tief kaufen, hoch verkaufen: Käufe unter {#} %, Verkäufe darüber.	Compra barato, vende caro: compras bajo el {#} %, ventas por encima.
+How to read the bias: {#} checks	Zo lees je de bias: {#} checks	Comment lire le biais : {#} vérifs	So liest du den Bias: {#} Checks	Cómo leer el sesgo: {#} controles
+Structure on {#}H / {#}D	Structuur op {#}H / {#}D	Structure en {#}H / {#}D	Struktur im {#}H / {#}D	Estructura en {#}H / {#}D
+higher highs + higher lows?	hogere highs + hogere lows?	hauts plus hauts + bas plus hauts ?	höhere Hochs + höhere Tiefs?	¿máximos más altos + mínimos más altos?
+lower highs + lower lows?	lagere highs + lagere lows?	hauts plus bas + bas plus bas ?	tiefere Hochs + tiefere Tiefs?	¿máximos más bajos + mínimos más bajos?
+Sweep + close  (main signal)	Sweep + close  (hoofdsignaal)	Sweep + clôture  (signal principal)	Sweep + Schluss  (Hauptsignal)	Sweep + cierre  (señal principal)
+LOW swept, candle closed back inside	LOW gesweept, candle sloot weer binnen	BAS balayé, bougie clôturée dedans	TIEF gesweept, Kerze wieder innen geschlossen	MÍNIMO barrido, vela cerrada dentro
+HIGH swept, candle closed back inside	HIGH gesweept, candle sloot weer binnen	HAUT balayé, bougie clôturée dedans	HOCH gesweept, Kerze wieder innen geschlossen	MÁXIMO barrido, vela cerrada dentro
+Where in the range?	Waar in de range?	Où dans le range ?	Wo in der Range?	¿Dónde en el rango?
+price under the {#}% (cheap)	prijs onder het {#}% (goedkoop)	prix sous les {#} % (bon marché)	Preis unter {#} % (günstig)	precio bajo el {#} % (barato)
+price above the {#}% (expensive)	prijs boven het {#}% (duur)	prix au-dessus des {#} % (cher)	Preis über {#} % (teuer)	precio sobre el {#} % (caro)
+Benner year (extra)	Benner-jaar (extra)	Année Benner (bonus)	Benner-Jahr (extra)	Año Benner (extra)
+C year → buy years	C-jaar → koopjaren	Année C → années d'achat	C-Jahr → Kaufjahre	Año C → años de compra
+B year → sell years  ({#})	B-jaar → verkoopjaren  ({#})	Année B → années de vente  ({#})	B-Jahr → Verkaufsjahre  ({#})	Año B → años de venta  ({#})
+Check {#} decides. Checks {#} {#} and {#} make it stronger (or weaker).	Check {#} beslist. Checks {#} {#} en {#} maken het sterker (of zwakker).	La vérif {#} décide. Les vérifs {#} {#} et {#} la renforcent (ou l'affaiblissent).	Check {#} entscheidet. Checks {#} {#} und {#} machen es stärker (oder schwächer).	El control {#} decide. Los controles {#} {#} y {#} lo refuerzan (o lo debilitan).
+DEMAND zone	DEMAND-zone	Zone de DEMANDE	DEMAND-Zone	Zona de DEMANDA
+pause → then a big jump UP	pauze → dan een grote sprong OMHOOG	pause → puis un grand saut vers le HAUT	Pause → dann ein großer Sprung NACH OBEN	pausa → luego un gran salto ARRIBA
+buyers waiting here	kopers wachten hier	des acheteurs attendent ici	Käufer warten hier	compradores esperando aquí
+SUPPLY zone	SUPPLY-zone	Zone d'OFFRE	SUPPLY-Zone	Zona de OFERTA
+pause → then a big drop DOWN	pauze → dan een grote daling OMLAAG	pause → puis une grande chute vers le BAS	Pause → dann ein großer Fall NACH UNTEN	pausa → luego una gran caída ABAJO
+sellers waiting here	verkopers wachten hier	des vendeurs attendent ici	Verkäufer warten hier	vendedores esperando aquí
+{#} price dips INTO the zone	{#} prijs zakt IN de zone	{#} le prix plonge DANS la zone	{#} Preis taucht IN die Zone ein	{#} el precio entra EN la zona
+{#} candle closes back ABOVE  →  BUY	{#} candle sluit weer ERBOVEN  →  BUY	{#} la bougie clôture de nouveau AU-DESSUS  →  BUY	{#} Kerze schließt wieder DARÜBER  →  BUY	{#} la vela cierra de nuevo ENCIMA  →  BUY
+Entry type {#}: BOUNCE	Entrytype {#}: BOUNCE	Type d'entrée {#} : REBOND	Einstiegsart {#}: BOUNCE	Tipo de entrada {#}: REBOTE
+Entry type {#}: BREAKOUT + RETEST	Entrytype {#}: BREAKOUT + RETEST	Type d'entrée {#} : CASSURE + RETEST	Einstiegsart {#}: BREAKOUT + RETEST	Tipo de entrada {#}: RUPTURA + RETEST
+{#} BREAK: closes above the zone	{#} BREUK: sluit boven de zone	{#} CASSURE : clôture au-dessus de la zone	{#} BRUCH: schließt über der Zone	{#} RUPTURA: cierra encima de la zona
+{#} RETEST: comes back to it	{#} RETEST: komt erop terug	{#} RETEST : le prix y revient	{#} RETEST: kommt zu ihr zurück	{#} RETEST: vuelve a ella
+{#} HOLDS: closes above → BUY	{#} HOUDT: sluit erboven → BUY	{#} TIENT : clôture au-dessus → BUY	{#} HÄLT: schließt darüber → BUY	{#} AGUANTA: cierra encima → BUY
+TP{#}  (other side of range)  = {#}R	TP{#}  (andere kant van de range)  = {#}R	TP{#}  (autre côté du range)  = {#}R	TP{#}  (andere Seite der Range)  = {#}R	TP{#}  (otro lado del rango)  = {#}R
+TP{#}  ({#}%)  = {#}R	TP{#}  ({#}%)  = {#}R	TP{#}  ({#} %)  = {#}R	TP{#}  ({#} %)  = {#}R	TP{#}  ({#} %)  = {#}R
+STOP  = −1R	STOP  = −1R	STOP  = −1R	STOP  = −1R	STOP  = −1R
+R = what you risk.   Risk ${#} → {#}R = ${#} → TP{#} here = +${#}	R = wat je riskeert.   Risico ${#} → {#}R = ${#} → TP{#} hier = +${#}	R = ce que tu risques.   Risque ${#} → {#}R = ${#} → TP{#} ici = +${#}	R = was du riskierst.   Risiko ${#} → {#}R = ${#} → TP{#} hier = +${#}	R = lo que arriesgas.   Riesgo ${#} → {#}R = ${#} → TP{#} aquí = +${#}
+Stop is just past the zone. If price goes there, the idea was wrong. You're out.	Stop staat net voorbij de zone. Gaat de prijs daarheen, dan was het idee fout. Je bent eruit.	Le stop est juste après la zone. Si le prix y va, l'idée était fausse. Tu es dehors.	Der Stop liegt knapp hinter der Zone. Geht der Preis dorthin, war die Idee falsch. Du bist raus.	El stop está justo pasada la zona. Si el precio llega ahí, la idea era errónea. Estás fuera.
+trade {#}	trade {#}	trade {#}	Trade {#}	operación {#}
+{#} losses (−{#}R)  +  {#} wins (+{#}R)  =  +{#}R profit	{#} verliezen (−{#}R)  +  {#} winsten (+{#}R)  =  +{#}R winst	{#} pertes (−{#}R)  +  {#} gains (+{#}R)  =  +{#}R de profit	{#} Verluste (−{#}R)  +  {#} Gewinne (+{#}R)  =  +{#}R Gewinn	{#} pérdidas (−{#}R)  +  {#} ganancias (+{#}R)  =  +{#}R de beneficio
+You can lose MORE trades than you win and still make money, because wins are bigger.	Je kunt MEER trades verliezen dan winnen en toch geld verdienen, omdat winsten groter zijn.	Tu peux perdre PLUS de trades que tu n'en gagnes et gagner de l'argent, car les gains sont plus gros.	Du kannst MEHR Trades verlieren als gewinnen und trotzdem verdienen, weil Gewinne größer sind.	Puedes perder MÁS operaciones de las que ganas y aun así ganar dinero, porque las ganancias son mayores.
+YOU ARE HERE	JE BENT HIER	TU ES ICI	DU BIST HIER	ESTÁS AQUÍ
+A = panic     B = good times, prices high → SELL     C = hard times, prices low → BUY	A = paniek     B = goede tijden, prijzen hoog → SELL     C = moeilijke tijden, prijzen laag → BUY	A = panique     B = bonnes années, prix hauts → SELL     C = années dures, prix bas → BUY	A = Panik     B = gute Zeiten, Preise hoch → SELL     C = harte Zeiten, Preise tief → BUY	A = pánico     B = buenos tiempos, precios altos → SELL     C = tiempos duros, precios bajos → BUY
+↓ further below: {#}m DEMAND {#}–{#} and {#}D HIGH {#}	↓ verder omlaag: {#}m DEMAND {#}–{#} en {#}D HIGH {#}	↓ plus bas : {#}m DEMANDE {#}–{#} et {#}D HAUT {#}	↓ weiter unten: {#}m DEMAND {#}–{#} und {#}D HOCH {#}	↓ más abajo: {#}m DEMANDA {#}–{#} y {#}D MÁX {#}
+{#}m SUPPLY {#}–{#}	{#}m SUPPLY {#}–{#}	{#}m OFFRE {#}–{#}	{#}m SUPPLY {#}–{#}	{#}m OFERTA {#}–{#}
+{#}H HIGH {#}	{#}H HIGH {#}	{#}H HAUT {#}	{#}H HOCH {#}	{#}H MÁX {#}
+{#}H LOW {#}	{#}H LOW {#}	{#}H BAS {#}	{#}H TIEF {#}	{#}H MÍN {#}
+price now ≈ {#}	prijs nu ≈ {#}	prix actuel ≈ {#}	Preis jetzt ≈ {#}	precio ahora ≈ {#}
+A: wick ABOVE {#}H high	A: wick BOVEN {#}H-high	A : mèche AU-DESSUS du haut {#}H	A: Docht ÜBER {#}H-Hoch	A: mecha ENCIMA del máximo {#}H
+→ look for a SELL	→ zoek een SELL	→ cherche un SELL	→ such einen SELL	→ busca un SELL
+B: wick BELOW {#}H low	B: wick ONDER {#}H-low	B : mèche SOUS le bas {#}H	B: Docht UNTER {#}H-Tief	B: mecha DEBAJO del mínimo {#}H
+→ look for a BUY	→ zoek een BUY	→ cherche un BUY	→ such einen BUY	→ busca un BUY
+What the script sees right now	Wat het script nu ziet	Ce que le script voit maintenant	Was das Script gerade sieht	Lo que ve el script ahora
+Price is INSIDE the {#}H range	De prijs zit BINNEN de {#}H-range	Le prix est DANS le range {#}H	Der Preis ist IN der {#}H-Range	El precio está DENTRO del rango {#}H
+Between the {#}H low ({#}) and the {#}H high	Tussen de {#}H-low ({#}) en de {#}H-high	Entre le bas {#}H ({#}) et le haut {#}H	Zwischen {#}H-Tief ({#}) und {#}H-Hoch	Entre el mínimo {#}H ({#}) y el máximo {#}H
+({#}). Nothing has been swept yet, so there is	({#}). Er is nog niets gesweept, dus er is	({#}). Rien n'a encore été balayé, donc il n'y a	({#}). Noch nichts wurde gesweept, also gibt es	({#}). Aún no se ha barrido nada, así que no hay
+NO setup and NO entry. This is a 'wait' chart.	GEEN setup en GEEN entry. Dit is een 'wacht'-chart.	AUCUN setup et AUCUNE entrée. C'est un graphique « attendre ».	KEIN Setup und KEINEN Einstieg. Das ist ein „Warten“-Chart.	NINGÚN setup y NINGUNA entrada. Es un gráfico de «esperar».
+It is waiting for a sweep	Het wacht op een sweep	Il attend un sweep	Es wartet auf einen Sweep	Espera un sweep
+A CRT setup only starts when price wicks through	Een CRT-setup start pas als de prijs met een wick door	Un setup CRT ne commence que quand le prix fait une mèche à travers	Ein CRT-Setup beginnt erst, wenn der Preis mit einem Docht durch	Un setup CRT solo empieza cuando el precio hace mecha a través
+the {#}H high or the {#}H low (or a {#}D, {#}H or {#}m	de {#}H-high of de {#}H-low gaat (of een {#}D-, {#}H- of {#}m-	le haut {#}H ou le bas {#}H (ou un niveau {#}D, {#}H ou {#}m	das {#}H-Hoch oder {#}H-Tief geht (oder ein {#}D-, {#}H- oder {#}m-	del máximo {#}H o del mínimo {#}H (o un nivel {#}D, {#}H o {#}m
+level).	level).	).	Level).	).
+Path A → SELL setup	Pad A → SELL-setup	Chemin A → setup SELL	Weg A → SELL-Setup	Camino A → setup SELL
+Wick above {#} into the {#}m supply. Then wait	Wick boven {#} in de {#}m-supply. Wacht dan	Mèche au-dessus de {#} dans l'offre {#}m. Puis attends	Docht über {#} in die {#}m-Supply. Dann warte	Mecha encima de {#} en la oferta de {#}m. Luego espera
+for the break + retest (image {#}).	op de breuk + retest (plaatje {#}).	la cassure + retest (image {#}).	auf Bruch + Retest (Bild {#}).	la ruptura + retest (imagen {#}).
+Path B → BUY setup	Pad B → BUY-setup	Chemin B → setup BUY	Weg B → BUY-Setup	Camino B → setup BUY
+Wick below {#}. Then wait for the break +	Wick onder {#}. Wacht dan op de breuk +	Mèche sous {#}. Puis attends la cassure +	Docht unter {#}. Dann warte auf Bruch +	Mecha bajo {#}. Luego espera la ruptura +
+retest (image {#}).	retest (plaatje {#}).	retest (image {#}).	Retest (Bild {#}).	retest (imagen {#}).
+No sweep = no trade	Geen sweep = geen trade	Pas de sweep = pas de trade	Kein Sweep = kein Trade	Sin sweep = sin operación
+If price stays inside {#}–{#}, the script	Blijft de prijs binnen {#}–{#}, dan doet het script	Si le prix reste dans {#}–{#}, le script	Bleibt der Preis in {#}–{#}, tut das Script	Si el precio se queda en {#}–{#}, el script
+does nothing, on purpose.	expres niets.	ne fait rien, exprès.	absichtlich nichts.	no hace nada, a propósito.
+BTCUSD · {#}m   Right now: no trade, waiting for a sweep	BTCUSD · {#}m   Nu: geen trade, wacht op een sweep	BTCUSD · {#}m   Maintenant : pas de trade, en attente d'un sweep	BTCUSD · {#}m   Jetzt: kein Trade, wartet auf einen Sweep	BTCUSD · {#}m   Ahora: sin operación, esperando un sweep
+levels from your chart · candles illustrative	levels van je chart · candles ter illustratie	niveaux de ton graphique · bougies pour l'exemple	Level aus deinem Chart · Kerzen nur zur Veranschaulichung	niveles de tu gráfico · velas de ejemplo
+{#}m SUPPLY that pushed price DOWN  = RETEST ZONE	{#}m-SUPPLY die de prijs OMLAAG duwde  = RETEST-ZONE	OFFRE {#}m qui a poussé le prix vers le BAS  = ZONE DE RETEST	{#}m-SUPPLY, die den Preis NACH UNTEN drückte  = RETEST-ZONE	OFERTA de {#}m que empujó el precio ABAJO  = ZONA DE RETEST
+ENTRY {#}	ENTRY {#}	ENTRÉE {#}	EINSTIEG {#}	ENTRADA {#}
+STOP {#}	STOP {#}	STOP {#}	STOP {#}	STOP {#}
+TP{#} ✓ {#}R	TP{#} ✓ {#}R	TP{#} ✓ {#}R	TP{#} ✓ {#}R	TP{#} ✓ {#}R
+SWEEP: wick below {#}H low	SWEEP: wick onder {#}H-low	SWEEP : mèche sous le bas {#}H	SWEEP: Docht unter {#}H-Tief	SWEEP: mecha bajo el mínimo {#}H
+(stop hunt). Setup starts.	(stop hunt). Setup start.	(chasse aux stops). Le setup démarre.	(Stop-Hunt). Setup beginnt.	(caza de stops). Empieza el setup.
+BREAK: {#}m candle closes	BREUK: {#}m-candle sluit	CASSURE : bougie {#}m clôture	BRUCH: {#}m-Kerze schließt	RUPTURA: vela de {#}m cierra
+ABOVE the retest zone	BOVEN de retest-zone	AU-DESSUS de la zone de retest	ÜBER der Retest-Zone	ENCIMA de la zona de retest
+RETEST: price dips back	RETEST: prijs zakt terug	RETEST : le prix replonge	RETEST: Preis taucht zurück	RETEST: el precio vuelve a bajar
+into the zone	in de zone	dans la zone	in die Zone	a la zona
+HOLD: closes back above	HOUDT: sluit weer erboven	TIENT : clôture de nouveau au-dessus	HÄLT: schließt wieder darüber	AGUANTA: cierra de nuevo encima
+→ BUY here	→ BUY hier	→ BUY ici	→ BUY hier	→ BUY aquí
+Path B: BUY setup, step by step	Pad B: BUY-setup, stap voor stap	Chemin B : setup BUY, étape par étape	Weg B: BUY-Setup, Schritt für Schritt	Camino B: setup BUY, paso a paso
+{#} Sweep	{#} Sweep	{#} Sweep	{#} Sweep	{#} Sweep
+A {#}m candle wicks below the {#}H low ({#}).	Een {#}m-candle wickt onder de {#}H-low ({#}).	Une bougie {#}m fait une mèche sous le bas {#}H ({#}).	Eine {#}m-Kerze dochtet unter das {#}H-Tief ({#}).	Una vela de {#}m hace mecha bajo el mínimo {#}H ({#}).
+That's the stop hunt. Now the script starts	Dat is de stop hunt. Nu begint het script	C'est la chasse aux stops. Maintenant le script commence	Das ist der Stop-Hunt. Jetzt beginnt das Script	Esa es la caza de stops. Ahora el script empieza
+looking.	te zoeken.	à chercher.	zu suchen.	a buscar.
+{#} Find the retest zone	{#} Zoek de retest-zone	{#} Trouve la zone de retest	{#} Finde die Retest-Zone	{#} Encuentra la zona de retest
+The {#}m SUPPLY zone that pushed price down into	De {#}m-SUPPLY-zone die de prijs omlaag duwde in	La zone d'OFFRE {#}m qui a poussé le prix vers	Die {#}m-SUPPLY-Zone, die den Preis nach unten in	La zona de OFERTA de {#}m que empujó el precio hacia
+the sweep (yellow dashed box). This is where your	de sweep (geel gestippeld vak). Hier komt je	le sweep (boîte jaune en pointillés). C'est là que sera	den Sweep drückte (gelb gestrichelte Box). Hier wird dein	el sweep (caja amarilla discontinua). Aquí estará tu
+entry will be.	entry.	ton entrée.	Einstieg sein.	entrada.
+{#} Break → retest → hold	{#} Breuk → retest → houden	{#} Cassure → retest → tenue	{#} Bruch → Retest → halten	{#} Ruptura → retest → aguante
+A {#}m close above the zone, a dip back into it,	Een {#}m-close boven de zone, terug erin zakken,	Une clôture {#}m au-dessus de la zone, un retour dedans,	Ein {#}m-Schluss über der Zone, ein Eintauchen zurück,	Un cierre de {#}m encima de la zona, una vuelta a ella,
+then a close back above it. Only then does ▲ BUY	dan weer een close erboven. Pas dan verschijnt ▲ BUY.	puis une clôture de nouveau au-dessus. Seulement alors ▲ BUY	dann wieder ein Schluss darüber. Erst dann erscheint ▲ BUY.	luego un cierre de nuevo encima. Solo entonces aparece ▲ BUY.
+print.	 	s'affiche.	 	 
+{#} Trade	{#} Trade	{#} Trade	{#} Trade	{#} Operación
+Entry on that close. Stop just under the zone. TP{#}	Entry op die close. Stop net onder de zone. TP{#}	Entrée sur cette clôture. Stop juste sous la zone. TP{#}	Einstieg auf diesem Schluss. Stop knapp unter der Zone. TP{#}	Entrada en ese cierre. Stop justo debajo de la zona. TP{#}
+= {#}H {#}% ({#}), TP{#} = {#}H high ({#}).	= {#}H {#}% ({#}), TP{#} = {#}H-high ({#}).	= {#}H {#} % ({#}), TP{#} = haut {#}H ({#}).	= {#}H {#} % ({#}), TP{#} = {#}H-Hoch ({#}).	= {#}H {#} % ({#}), TP{#} = máximo {#}H ({#}).
+Cancelled if	Geannuleerd als	Annulé si	Abgebrochen, wenn	Se cancela si
+a {#}m candle closes back below the zone, the {#}H	een {#}m-candle weer onder de zone sluit, de {#}H-	une bougie {#}m clôture de nouveau sous la zone, la bougie {#}H	eine {#}m-Kerze wieder unter der Zone schließt, die {#}H-	una vela de {#}m cierra de nuevo bajo la zona, la vela {#}H
+candle closes below the {#}H low, or {#} bars pass	candle onder de {#}H-low sluit, of er {#} bars voorbijgaan	clôture sous le bas {#}H, ou {#} barres passent	Kerze unter dem {#}H-Tief schließt, oder {#} Kerzen vergehen	cierra bajo el mínimo {#}H, o pasan {#} velas
+with no entry.	zonder entry.	sans entrée.	ohne Einstieg.	sin entrada.
+Score here	Score hier	Score ici	Punkte hier	Puntuación aquí
+Benner {#} = sell year → this buy scores lower	Benner {#} = verkoopjaar → deze buy scoort lager	Benner {#} = année de vente → cet achat score moins	Benner {#} = Verkaufsjahr → dieser Kauf bekommt weniger	Benner {#} = año de venta → esta compra puntúa menos
+(no Benner point).	(geen Benner-punt).	(pas de point Benner).	(kein Benner-Punkt).	(sin punto Benner).
+BTCUSD · {#}m   Path B · BUY:  where the entry comes	BTCUSD · {#}m   Pad B · BUY:  waar de entry komt	BTCUSD · {#}m   Chemin B · BUY :  où arrive l'entrée	BTCUSD · {#}m   Weg B · BUY:  wo der Einstieg kommt	BTCUSD · {#}m   Camino B · BUY:  dónde llega la entrada
+example only · levels from your chart	alleen voorbeeld · levels van je chart	exemple seulement · niveaux de ton graphique	nur Beispiel · Level aus deinem Chart	solo ejemplo · niveles de tu gráfico
+MARUBOZU: big body, no wicks	MARUBOZU: groot body, geen wicks	MARUBOZU : grand corps, pas de mèches	MARUBOZU: großer Körper, keine Dochte	MARUBOZU: cuerpo grande, sin mechas
+one side was in full control	één kant had de volledige controle	un camp avait le contrôle total	eine Seite hatte volle Kontrolle	un lado tenía el control total
+DOJI / small body: open ≈ close	DOJI / klein body: open ≈ close	DOJI / petit corps : ouverture ≈ clôture	DOJI / kleiner Körper: Eröffnung ≈ Schluss	DOJI / cuerpo pequeño: apertura ≈ cierre
+buyers and sellers are equal: undecided	kopers en verkopers zijn gelijk: besluiteloos	acheteurs et vendeurs à égalité : indécis	Käufer und Verkäufer gleich: unentschlossen	compradores y vendedores iguales: indeciso
+HAMMER	HAMMER	MARTEAU	HAMMER	MARTILLO
+after a drop: long wick DOWN, small body on top	na een daling: lange wick OMLAAG, klein body bovenop	après une baisse : longue mèche vers le BAS, petit corps en haut	nach einem Fall: langer Docht NACH UNTEN, kleiner Körper oben	tras una caída: mecha larga ABAJO, cuerpo pequeño arriba
+sellers pushed down, buyers pushed it all back up	verkopers duwden omlaag, kopers duwden alles terug omhoog	les vendeurs ont poussé en bas, les acheteurs ont tout remonté	Verkäufer drückten runter, Käufer drückten alles zurück	los vendedores empujaron abajo, los compradores lo subieron todo
+SHOOTING STAR	SHOOTING STAR	ÉTOILE FILANTE	SHOOTING STAR	ESTRELLA FUGAZ
+after a rise: long wick UP, small body at the bottom	na een stijging: lange wick OMHOOG, klein body onderaan	après une hausse : longue mèche vers le HAUT, petit corps en bas	nach einem Anstieg: langer Docht NACH OBEN, kleiner Körper unten	tras una subida: mecha larga ARRIBA, cuerpo pequeño abajo
+BULLISH ENGULFING	BULLISH ENGULFING	ENGLOBANTE HAUSSIÈRE	BULLISCHES ENGULFING	ENVOLVENTE ALCISTA
+green body covers the whole red body before it	groen body bedekt het hele rode body ervoor	le corps vert couvre tout le corps rouge d'avant	grüner Körper bedeckt den ganzen roten davor	el cuerpo verde cubre todo el cuerpo rojo anterior
+BEARISH ENGULFING	BEARISH ENGULFING	ENGLOBANTE BAISSIÈRE	BÄRISCHES ENGULFING	ENVOLVENTE BAJISTA
+red body covers the whole green body before it	rood body bedekt het hele groene body ervoor	le corps rouge couvre tout le corps vert d'avant	roter Körper bedeckt den ganzen grünen davor	el cuerpo rojo cubre todo el cuerpo verde anterior
+One candle 'eats' the one before it = the other side took over.	Eén candle 'eet' de vorige op = de andere kant nam het over.	Une bougie « mange » la précédente = l'autre camp a pris la main.	Eine Kerze „frisst“ die davor = die andere Seite hat übernommen.	Una vela «se come» a la anterior = el otro lado tomó el control.
+INSIDE BAR	INSIDE BAR	INSIDE BAR	INSIDE BAR	INSIDE BAR
+{#}nd candle fits inside the {#}st:	{#}e candle past in de {#}e:	la {#}e bougie tient dans la {#}re :	{#}. Kerze passt in die {#}.:	la {#}.ª vela cabe dentro de la {#}.ª:
+price is resting before the next move	de prijs rust voor de volgende beweging	le prix se repose avant le prochain mouvement	der Preis ruht vor der nächsten Bewegung	el precio descansa antes del siguiente movimiento
+MORNING STAR	MORNING STAR	ÉTOILE DU MATIN	MORNING STAR	ESTRELLA MATUTINA
+big red → small → big green:	groot rood → klein → groot groen:	grande rouge → petite → grande verte :	groß rot → klein → groß grün:	roja grande → pequeña → verde grande:
+the drop is turning UP	de daling draait OMHOOG	la baisse se retourne vers le HAUT	der Fall dreht NACH OBEN	la caída gira AL ALZA
+EVENING STAR	EVENING STAR	ÉTOILE DU SOIR	EVENING STAR	ESTRELLA VESPERTINA
+big green → small → big red:	groot groen → klein → groot rood:	grande verte → petite → grande rouge :	groß grün → klein → groß rot:	verde grande → pequeña → roja grande:
+the rise is turning DOWN	de stijging draait OMLAAG	la hausse se retourne vers le BAS	der Anstieg dreht NACH UNTEN	la subida gira A LA BAJA
+{#}  CPI news	{#}  CPI-nieuws	{#}  annonce CPI	{#}  CPI-News	{#}  noticia CPI
+Before: calm, small candles	Ervoor: rustig, kleine candles	Avant : calme, petites bougies	Vorher: ruhig, kleine Kerzen	Antes: calma, velas pequeñas
+wick both ways = stops hit on BOTH sides	wick beide kanten op = stops geraakt aan BEIDE kanten	mèches des deux côtés = stops touchés des DEUX côtés	Dochte in beide Richtungen = Stops auf BEIDEN Seiten getroffen	mechas en ambos sentidos = stops tocados en AMBOS lados
+Spreads get wide and price jumps. Don't be in a new trade right then.	Spreads worden groot en de prijs springt. Stap dan niet in een nieuwe trade.	Les spreads s'élargissent et le prix saute. Ne prends pas de nouveau trade à ce moment.	Spreads werden groß und der Preis springt. Steig dann in keinen neuen Trade ein.	Los spreads se amplían y el precio salta. No abras una operación nueva en ese momento.
+A normal loss  (−1R)	Een normaal verlies  (−1R)	Une perte normale  (−1R)	Ein normaler Verlust  (−1R)	Una pérdida normal  (−1R)
+Anger: “I want it back NOW”	Woede: “Ik wil het NU terug”	Colère : « Je veux le récupérer TOUT DE SUITE »	Wut: „Ich will es JETZT zurück“	Ira: «Lo quiero recuperar YA»
+Bigger trade, no setup	Grotere trade, geen setup	Trade plus gros, pas de setup	Größerer Trade, kein Setup	Operación más grande, sin setup
+Bigger loss  (−{#}R, −{#}R…)	Groter verlies  (−{#}R, −{#}R…)	Perte plus grosse  (−{#}R, −{#}R…)	Größerer Verlust  (−{#}R, −{#}R…)	Pérdida mayor  (−{#}R, −{#}R…)
+the REVENGE loop	de WRAAK-cirkel	la boucle de la REVANCHE	die RACHE-Schleife	el bucle de la VENGANZA
+How one small loss becomes a blown account	Hoe één klein verlies een opgeblazen account wordt	Comment une petite perte devient un compte grillé	Wie aus einem kleinen Verlust ein geplatztes Konto wird	Cómo una pequeña pérdida acaba en una cuenta quemada
+A trading journal: one line per trade	Een tradingjournaal: één regel per trade	Un journal de trading : une ligne par trade	Ein Trading-Journal: eine Zeile pro Trade	Un diario de trading: una línea por operación
+Result	Resultaat	Résultat	Ergebnis	Resultado
+Why / lesson	Waarom / les	Pourquoi / leçon	Warum / Lektion	Por qué / lección
+Mon	ma	lun	Mo	lun
+Sweep of {#}H low + demand bounce	Sweep van {#}H-low + demand-bounce	Sweep du bas {#}H + rebond sur demande	Sweep des {#}H-Tiefs + Demand-Bounce	Sweep del mínimo {#}H + rebote en demanda
+Tue	di	mar	Di	mar
+Entered before the close. Wait!	Ingestapt voor de close. Wachten!	Entré avant la clôture. Attends !	Vor dem Schluss eingestiegen. Warten!	Entré antes del cierre. ¡Espera!
+Wed	wo	mer	Mi	mié
+Breakdown + retest, followed plan	Breakdown + retest, plan gevolgd	Cassure + retest, plan suivi	Breakdown + Retest, Plan befolgt	Ruptura + retest, plan seguido
+Thu	do	jeu	Do	jue
+Revenge trade: grade C. Don't.	Wraaktrade: graad C. Niet doen.	Trade de revanche : note C. Non.	Rache-Trade: Note C. Lass es.	Operación de venganza: nota C. No.
+Fri	vr	ven	Fr	vie
+London swept Asia low	Londen sweepte Azië-low	Londres a balayé le bas asiatique	London sweepte Asien-Tief	Londres barrió el mínimo de Asia
+Read it every week. The red feelings usually sit next to the losses.	Lees het elke week terug. De rode gevoelens staan meestal naast de verliezen.	Relis-le chaque semaine. Les ressentis rouges sont souvent à côté des pertes.	Lies es jede Woche. Die roten Gefühle stehen meist neben den Verlusten.	Reléelo cada semana. Las sensaciones rojas suelen estar junto a las pérdidas.
+MY TRADING PLAN  (example)	MIJN TRADINGPLAN  (voorbeeld)	MON PLAN DE TRADING  (exemple)	MEIN TRADING-PLAN  (Beispiel)	MI PLAN DE TRADING  (ejemplo)
+Markets	Markten	Marchés	Märkte	Mercados
+Gold, EUR/USD	Goud, EUR/USD	Or, EUR/USD	Gold, EUR/USD	Oro, EUR/USD
+Hours	Uren	Heures	Zeiten	Horas
+{#}–{#} and {#}–{#}	{#}–{#} en {#}–{#}	{#}–{#} et {#}–{#}	{#}–{#} und {#}–{#}	{#}–{#} y {#}–{#}
+CRT sweep + close back inside + {#}m zone	CRT-sweep + close weer binnen + {#}m-zone	Sweep CRT + clôture dedans + zone {#}m	CRT-Sweep + Schluss wieder innen + {#}m-Zone	Sweep CRT + cierre dentro + zona de {#}m
+Only grade	Alleen graad	Seulement la note	Nur Note	Solo nota
+B or A+, with the {#}H structure	B of A+, met de {#}H-structuur	B ou A+, avec la structure {#}H	B oder A+, mit der {#}H-Struktur	B o A+, con la estructura {#}H
+{#}% per trade	{#}% per trade	{#} % par trade	{#} % pro Trade	{#} % por operación
+after {#} losses or −{#}%	na {#} verliezen of −{#}%	après {#} pertes ou −{#} %	nach {#} Verlusten oder −{#} %	tras {#} pérdidas o −{#} %
+No trading	Niet traden	Pas de trading	Kein Trading	Sin operar
+{#} min before / after red news	{#} min voor / na rood nieuws	{#} min avant / après une annonce rouge	{#} Min. vor / nach roten News	{#} min antes / después de noticias rojas
+After each trade	Na elke trade	Après chaque trade	Nach jedem Trade	Tras cada operación
+write it in the journal	schrijf het in het journaal	note-le dans le journal	schreib es ins Journal	anótala en el diario
+ASIA  (Tokyo)	AZIË  (Tokio)	ASIE  (Tokyo)	ASIEN  (Tokio)	ASIA  (Tokio)
+LONDON	LONDEN	LONDRES	LONDON	LONDRES
+NEW YORK	NEW YORK	NEW YORK	NEW YORK	NUEVA YORK
+OVERLAP: busiest hours	OVERLAP: drukste uren	CHEVAUCHEMENT : heures les plus actives	ÜBERSCHNEIDUNG: belebteste Stunden	SOLAPAMIENTO: horas más activas
+The {#} sessions, in YOUR time (Belgium / Netherlands, CET)	De {#} sessies, in JOUW tijd (België / Nederland, CET)	Les {#} sessions, à TON heure (Belgique / Pays-Bas, CET)	Die {#} Sessions, in DEINER Zeit (Belgien / Niederlande, MEZ)	Las {#} sesiones, en TU hora (Bélgica / Países Bajos, CET)
+Summer time: the same sessions, but shifted when the clocks change.	Zomertijd: dezelfde sessies, maar verschoven als de klok verzet wordt.	Heure d'été : les mêmes sessions, décalées au changement d'heure.	Sommerzeit: dieselben Sessions, aber verschoben bei der Zeitumstellung.	Horario de verano: las mismas sesiones, desplazadas al cambiar la hora.
+ASIA range (quiet, small)	AZIË-range (rustig, klein)	Range ASIE (calme, petit)	ASIEN-Range (ruhig, klein)	Rango de ASIA (tranquilo, pequeño)
+{#} London opens	{#} Londen opent	{#} Londres ouvre	{#} London öffnet	{#} abre Londres
+London sweeps the Asia low…	Londen sweept de Azië-low…	Londres balaie le bas asiatique…	London sweept das Asien-Tief…	Londres barre el mínimo de Asia…
+…then the real move starts	…dan begint de echte beweging	…puis le vrai mouvement commence	…dann beginnt die echte Bewegung	…luego empieza el movimiento real
+Best hours to look for setups (your time, CET)	Beste uren om setups te zoeken (jouw tijd, CET)	Meilleures heures pour chercher des setups (ton heure, CET)	Beste Zeiten für Setups (deine Zeit, MEZ)	Mejores horas para buscar setups (tu hora, CET)
+Green = most volume. Outside these hours: fewer, slower, fakier moves.	Groen = meeste volume. Buiten deze uren: minder, tragere, neppere bewegingen.	Vert = le plus de volume. Hors de ces heures : moins de mouvements, plus lents, plus trompeurs.	Grün = meistes Volumen. Außerhalb: weniger, langsamere, unechtere Bewegungen.	Verde = más volumen. Fuera de estas horas: menos movimientos, más lentos y falsos.
+the big map: trend?	de grote kaart: trend?	la grande carte : tendance ?	die große Karte: Trend?	el gran mapa: ¿tendencia?
+the CRT range + sweep	de CRT-range + sweep	le range CRT + sweep	die CRT-Range + Sweep	el rango CRT + sweep
+the zone	de zone	la zone	die Zone	la zona
+the entry	de entry	l'entrée	der Einstieg	la entrada
+Top-down: zoom in step by step	Top-down: stap voor stap inzoomen	Top-down : zoome étape par étape	Top-down: Schritt für Schritt hineinzoomen	Top-down: haz zoom paso a paso

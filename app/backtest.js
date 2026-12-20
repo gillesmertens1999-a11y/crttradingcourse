@@ -53,7 +53,7 @@
     function draw() {
       const from = Math.max(0, S.pos - WIN), slice = bars.slice(from, S.pos), last = slice[slice.length - 1];
       const lo = Math.min(...slice.map(c => c.l)), hi = Math.max(...slice.map(c => c.h)), pad = (hi - lo) * 0.6;
-      const xl = []; slice.forEach((c, i) => { const d = new Date(c.t); if (d.getMinutes() === 0 && d.getHours() % 2 === 0) xl.push({ i, text: hm(c.t) }); });
+      const xl = []; slice.forEach((c, i) => { const d = new Date(c.t); if (i > 4 && d.getMinutes() === 0 && d.getHours() % 2 === 0) xl.push({ i, text: hm(c.t) }); });
       chart.setData(slice.map(c => ({ o: c.o, h: c.h, l: c.l, c: c.c })), { dec: m.dec, xlabels: xl, title: `${m.name} · 5m · ${day(last.t)}`, extra: 4 });
       // the CRT range for each part of the screen: the high and low of the 4H candle before it
       let first = true;

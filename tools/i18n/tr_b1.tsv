@@ -1,0 +1,330 @@
+0	Nee	Non	Nein	No
+1	Omhoog	Haussier	Aufwärts	Alcista
+2	Gem.	Moy.	Ø	Media
+3	BUY	BUY	BUY	BUY
+4	CPI	CPI	CPI	CPI
+5	CRT	CRT	CRT	CRT
+6	LOW	BAS	TIEF	MÍN
+7	Low	Bas	Tief	Mínimo
+8	NFP	NFP	NFP	NFP
+9	Pro	Pro	Profi	Pro
+10	Ja	Oui	Ja	Sí
+11	AZIË	ASIE	ASIEN	ASIA
+12	Azië	Asie	Asien	Asia
+13	Bias	Biais	Bias	Sesgo
+14	Body	Corps	Körper	Cuerpo
+15	Datum	Date	Datum	Fecha
+16	Doji	Doji	Doji	Doji
+17	Omlaag	Baissier	Abwärts	Bajista
+18	FOMC	FOMC	FOMC	FOMC
+19	FOMO	FOMO	FOMO	FOMO
+20	Goud	Or	Gold	Oro
+21	HIGH	HAUT	HOCH	MÁX
+22	High	Haut	Hoch	Máximo
+23	Home	Accueil	Start	Inicio
+24	Open	Ouverture	Eröffnung	Apertura
+25	Rang	Rang	Rang	Rango
+26	Risico	Risque	Risiko	Riesgo
+27	SELL	SELL	SELL	SELL
+28	STOP	STOP	STOP	STOP
+29	Kant	Sens	Richtung	Lado
+30	Wachten	Attendre	Warten	Esperar
+31	Wick	Mèche	Docht	Mecha
+32	kalm	calme	ruhig	tranquilo
+33	examen	examen	Prüfung	examen
+34	BREAK	CASSURE	BRUCH	RUPTURA
+35	Controleer	Vérifier	Prüfen	Comprobar
+36	Close	Clôture	Schluss	Cierre
+37	ENTRY	ENTRÉE	EINSTIEG	ENTRADA
+38	Entry	Entrée	Einstieg	Entrada
+39	Graad	Note	Note	Nota
+40	Anders	Autre	Andere	Otro
+41	Afdrukken	Imprimer	Drucken	Imprimir
+42	Rangen	Rangs	Ränge	Rangos
+43	Setup	Setup	Setup	Setup
+44	Statistieken	Statistiques	Statistiken	Estadísticas
+45	Sweep	Sweep	Sweep	Sweep
+46	TP{#}	TP{#}	TP{#}	TP{#}
+47	Tools	Outils	Werkzeuge	Herramientas
+48	Totaal	Total	Gesamt	Total
+49	Win %	% gagnés	Gewinn-%	% ganadas
+50	boos	en colère	wütend	enfadado
+51	stops	stops	Stops	stops
+52	sweep	sweep	Sweep	sweep
+53	Badges	Badges	Abzeichen	Insignias
+54	Basis	Les bases	Grundlagen	Lo básico
+55	Bounce	Rebond	Bounce	Rebote
+56	Candle	Bougie	Kerze	Vela
+57	Cursus	Cours	Kurs	Curso
+58	Verwijderen	Supprimer	Löschen	Eliminar
+59	Hammer	Marteau	Hammer	Martillo
+60	Londen	Londres	London	Londres
+61	Markt	Marché	Markt	Mercado
+62	Nasdaq	Nasdaq	Nasdaq	Nasdaq
+63	Spread	Spread	Spread	Spread
+64	Trades	Trades	Trades	Operaciones
+65	gehaast	pressé	gehetzt	con prisas
+66	bang	effrayé	ängstlich	asustado
+67	← Terug	← Retour	← Zurück	← Atrás
+68	Nog eens →	Encore →	Nochmal →	Otra vez →
+69	BUY nu	BUY maintenant	Jetzt BUY	BUY ahora
+70	Bearish	Baissier	Bärisch	Bajista
+71	Bullish	Haussier	Bullisch	Alcista
+72	CRT LOW	CRT BAS	CRT TIEF	CRT MÍN
+73	Candles	Bougies	Kerzen	Velas
+74	EUR/USD	EUR/USD	EUR/USD	EUR/USD
+75	Entries	Entrées	Einstiege	Entradas
+76	Gevoel	Ressenti	Gefühl	Sensación
+77	Journaal	Journal	Journal	Diario
+78	Mijn plan	Mon plan	Mein Plan	Mi plan
+79	Geen bias	Pas de biais	Kein Bias	Sin sesgo
+80	Premium	Premium	Premium	Premium
+81	Profiel	Profil	Profil	Perfil
+82	Opgeslagen ✓	Enregistré ✓	Gespeichert ✓	Guardado ✓
+83	Toon het me	Montre-moi	Zeig es mir	Muéstramelo
+84	Sla over	Passer	Auslassen	Sáltalo
+85	Start →	Commencer →	Start →	Empezar →
+86	TP{#} ✓	TP{#} ✓	TP{#} ✓	TP{#} ✓
+87	Volgende	À suivre	Als Nächstes	Siguiente
+88	opgewonden	surexcité	aufgeregt	eufórico
+89	laatste HL	dernier HL	letztes HL	último HL
+90	Gevorderd	Avancé	Fortgeschritten	Avanzado
+91	BUY-bias	Biais BUY	BUY-Bias	Sesgo BUY
+92	BUY hier	BUY ici	BUY hier	BUY aquí
+93	BUY-idee	Idée BUY	BUY-Idee	Idea BUY
+94	Beginner	Débutant	Anfänger	Principiante
+95	Breakout	Cassure	Breakout	Ruptura
+96	Per graad	Par note	Nach Note	Por nota
+97	Per setup	Par setup	Nach Setup	Por setup
+98	Per vaardigheid	Par compétence	Nach Fähigkeit	Por habilidad
+99	Per onderwerp	Par sujet	Nach Thema	Por tema
+100	CRT HIGH	CRT HAUT	CRT HOCH	CRT MÁX
+101	Discount	Discount	Discount	Descuento
+102	Woordenlijst	Glossaire	Glossar	Glosario
+103	Marubozu	Marubozu	Marubozu	Marubozu
+104	Mijn setup	Mon setup	Mein Setup	Mi setup
+105	New York	New York	New York	Nueva York
+106	Geen trade	Pas de trade	Kein Trade	Sin operación
+107	Overzicht	Vue d'ensemble	Übersicht	Resumen
+108	Oefenen	Pratique	Üben	Práctica
+109	SELL nu	SELL maintenant	Jetzt SELL	SELL ahora
+110	Zijwaarts	Latéral	Seitwärts	Lateral
+111	Nog steeds omhoog	Toujours haussier	Immer noch aufwärts	Sigue alcista
+112	Top-down	Top-down	Top-down	Top-down
+113	Uptrend	Tendance haussière	Aufwärtstrend	Tendencia alcista
+114	Omhoog: buys	Hausse : achats	Aufwärts: Käufe	Alcista: compras
+115	Winratio	Taux de réussite	Trefferquote	Tasa de acierto
+116	{#}H LOW	{#}H BAS	{#}H TIEF	{#}H MÍN
+117	Per markt	Par marché	Nach Markt	Por mercado
+118	CRT-range	Range CRT	CRT-Range	Rango CRT
+119	Binnenkort	À venir	Demnächst	Próximamente
+120	Engulfing	Englobante	Engulfing	Envolvente
+121	Level {#}	Niveau {#}	Level {#}	Nivel {#}
+122	Liquiditeit	Liquidité	Liquidität	Liquidez
+123	Nieuwe chart	Nouveau graphique	Neuer Chart	Gráfico nuevo
+124	Nieuwsregel	Règle news	News-Regel	Regla de noticias
+125	Alleen Azië	Seulement l'Asie	Nur Asien	Solo Asia
+126	SELL-bias	Biais SELL	SELL-Bias	Sesgo SELL
+127	SELL hier	SELL ici	SELL hier	SELL aquí
+128	SELL-idee	Idée SELL	SELL-Idee	Idea SELL
+129	Stop hunt	Chasse aux stops	Stop-Hunt	Caza de stops
+130	Stop loss	Stop loss	Stop-Loss	Stop loss
+131	Structuur	Structure	Struktur	Estructura
+132	Timeframe	Unité de temps	Zeiteinheit	Temporalidad
+133	Probeer opnieuw	Réessayer	Nochmal versuchen	Inténtalo de nuevo
+134	Omhoog (buys)	Hausse (achats)	Aufwärts (Käufe)	Alcista (compras)
+135	prijs nu	prix actuel	Preis jetzt	precio ahora
+136	{#}H HIGH	{#}H HAUT	{#}H HOCH	{#}H MÁX
+137	📓 Journaal	📓 Journal	📓 Journal	📓 Diario
+138	Buy (long)	Achat (long)	Kauf (Long)	Compra (larga)
+139	Toch kopen	Acheter quand même	Trotzdem kaufen	Comprar igualmente
+140	Per gevoel	Par ressenti	Nach Gefühl	Por sensación
+141	Downtrend	Tendance baissière	Abwärtstrend	Tendencia bajista
+142	Eindexamen	Examen final	Abschlussprüfung	Examen final
+143	Flashcards	Flashcards	Lernkarten	Tarjetas
+144	Goede stop.	Bon stop.	Guter Stop.	Buen stop.
+145	Inside bar	Inside bar	Inside Bar	Inside bar
+146	Londen {#}	Londres {#}	London {#}	Londres {#}
+147	Resultaat (R)	Résultat (R)	Ergebnis (R)	Resultado (R)
+148	Bewaar	Enregistrer	Speichern	Guardar
+149	Bekijk resultaat	Voir le résultat	Ergebnis ansehen	Ver resultado
+150	Timeframes	Unités de temps	Zeiteinheiten	Temporalidades
+151	Zwakke punten	Points faibles	Schwachstellen	Puntos débiles
+152	Jouw statistieken	Tes statistiques	Deine Statistiken	Tus estadísticas
+153	{#} of {#}	{#} ou {#}	{#} oder {#}	{#} o {#}
+154	{#}D-chart	Graphique {#}D	{#}D-Chart	Gráfico {#}D
+155	{#}H-chart	Graphique {#}H	{#}H-Chart	Gráfico {#}H
+156	{#}m-chart	Graphique {#}m	{#}m-Chart	Gráfico {#}m
+157	🎯 Oefenen	🎯 Pratique	🎯 Üben	🎯 Práctica
+158	📖 Woordenlijst	📖 Glossaire	📖 Glossar	📖 Glosario
+159	Demand-zone	Zone de demande	Demand-Zone	Zona de demanda
+160	Omlaag: sells	Baisse : ventes	Abwärts: Verkäufe	Bajista: ventas
+161	Nieuwsmomenten	Annonces économiques	News-Ereignisse	Noticias
+162	Volgende taak →	Tâche suivante →	Nächste Aufgabe →	Siguiente tarea →
+163	Snelle oefening	Exercice rapide	Schnelle Übung	Práctica rápida
+164	Echte charts	Graphiques réels	Echte Charts	Gráficos reales
+165	Supply-zone	Zone d'offre	Supply-Zone	Zona de oferta
+166	Jouw levels	Tes niveaux	Deine Level	Tus niveles
+167	{#}m DEMAND	{#}m DEMANDE	{#}m DEMAND	{#}m DEMANDA
+168	{#}m SUPPLY	{#}m OFFRE	{#}m SUPPLY	{#}m OFERTA
+169	Een goede entry	Une bonne entrée	Ein guter Einstieg	Una buena entrada
+170	Aziatische sessie	Session asiatique	Asien-Session	Sesión asiática
+171	Soorten candles	Types de bougies	Kerzentypen	Tipos de velas
+172	Dagelijkse reeks	Série quotidienne	Tagesserie	Racha diaria
+173	Omlaag (sells)	Baisse (ventes)	Abwärts (Verkäufe)	Bajista (ventas)
+174	Evening star	Étoile du soir	Evening Star	Estrella vespertina
+175	Gemiddeld	Intermédiaire	Mittelstufe	Intermedio
+176	Licht / donker	Clair / sombre	Hell / dunkel	Claro / oscuro
+177	Morning star	Étoile du matin	Morning Star	Estrella matutina
+178	Bewaar mijn plan	Enregistrer mon plan	Meinen Plan speichern	Guardar mi plan
+179	Sell (short)	Vente (short)	Verkauf (Short)	Venta (corta)
+180	Tips voor jou	Conseils pour toi	Tipps für dich	Consejos para ti
+181	Tradingplan	Plan de trading	Trading-Plan	Plan de trading
+182	Welkom terug	Bon retour	Willkommen zurück	Bienvenido de nuevo
+183	Ja, koop nu	Oui, acheter maintenant	Ja, jetzt kaufen	Sí, comprar ahora
+184	Jouw R-curve	Ta courbe en R	Deine R-Kurve	Tu curva de R
+185	En deze?	Et celle-ci ?	Und diese?	¿Y esta?
+186	Grote nieuwsdagen	Grands jours d'annonces	Große News-Tage	Días de grandes noticias
+187	Level {#} · 🔒	Niveau {#} · 🔒	Level {#} · 🔒	Nivel {#} · 🔒
+188	Volgende candle ▶	Bougie suivante ▶	Nächste Kerze ▶	Siguiente vela ▶
+189	Volgende les →	Leçon suivante →	Nächste Lektion →	Siguiente lección →
+190	Alleen de {#}m	Seulement le {#}m	Nur der {#}m	Solo el {#}m
+191	Oefenmodus	Mode pratique	Übungsmodus	Modo práctica
+192	Sessieklok	Horloge des sessions	Session-Uhr	Reloj de sesiones
+193	Shooting star	Étoile filante	Shooting Star	Estrella fugaz
+194	Start een oefening	Commencer un exercice	Übung starten	Empezar una práctica
+195	De CRT-range	Le range CRT	Die CRT-Range	El rango CRT
+196	B ({#} punten)	B ({#} points)	B ({#} Punkte)	B ({#} puntos)
+197	CPI, NFP, FOMC	CPI, NFP, FOMC	CPI, NFP, FOMC	CPI, NFP, FOMC
+198	Examen: Top-down	Examen : Top-down	Prüfung: Top-down	Examen: Top-down
+199	Zo verdien je XP	Comment gagner de l'XP	So verdienst du XP	Cómo ganar XP
+200	Londense sessie	Session de Londres	London-Session	Sesión de Londres
+201	Lower low (LL)	Plus bas plus bas (LL)	Tieferes Tief (LL)	Mínimo más bajo (LL)
+202	Geen stop nodig	Pas besoin de stop	Kein Stop nötig	No hace falta stop
+203	Geen woord gevonden.	Aucun mot trouvé.	Kein Wort gefunden.	No se encontró ninguna palabra.
+204	Geslaagd {#}/{#}	Réussi {#}/{#}	Bestanden {#}/{#}	Aprobado {#}/{#}
+205	Oefenstatistieken	Statistiques de pratique	Übungsstatistik	Estadísticas de práctica
+206	Voortgang resetten	Réinitialiser la progression	Fortschritt zurücksetzen	Reiniciar progreso
+207	Risico per trade	Risque par trade	Risiko pro Trade	Riesgo por operación
+208	Zoek een woord…	Chercher un mot…	Wort suchen…	Busca una palabra…
+209	Geluid aan / uit	Son activé / désactivé	Ton an / aus	Sonido sí / no
+210	Begin met leren	Commencer à apprendre	Mit dem Lernen beginnen	Empezar a aprender
+211	Start het examen	Commencer l'examen	Prüfung starten	Empezar el examen
+212	Stop voor vandaag	Arrêter pour aujourd'hui	Für heute aufhören	Parar por hoy
+213	Toch nemen	Le prendre quand même	Trotzdem nehmen	Tomarlo igualmente
+214	A+ ({#} punten)	A+ ({#} points)	A+ ({#} Punkte)	A+ ({#} puntos)
+215	Maak je plan	Construis ton plan	Erstelle deinen Plan	Crea tu plan
+216	CPI (inflatie)	CPI (inflation)	CPI (Inflation)	CPI (inflación)
+217	Dagelijkse uitdaging	Défi du jour	Tägliche Challenge	Reto diario
+218	Doji: besluiteloos	Doji : indécis	Doji: unentschlossen	Doji: indeciso
+219	Examen {#} Basis	Examen {#} Les bases	Prüfung {#} Grundlagen	Examen {#} Lo básico
+220	Flashcard-oefening	Exercice de flashcards	Lernkarten-Übung	Práctica con tarjetas
+221	Van {#} tot {#}	De {#} à {#}	Von {#} bis {#}	De {#} a {#}
+222	Higher low (HL)	Plus bas plus haut (HL)	Höheres Tief (HL)	Mínimo más alto (HL)
+223	Hij wordt kleiner	Il se réduit	Er wird kleiner	Se hace más pequeño
+224	Level {#} · Pro	Niveau {#} · Pro	Level {#} · Profi	Nivel {#} · Pro
+225	Lower high (LH)	Plus haut plus bas (LH)	Tieferes Hoch (LH)	Máximo más bajo (LH)
+226	Markten die ik trade	Marchés que je trade	Märkte, die ich trade	Mercados que opero
+227	Nog geen notities.	Aucune entrée pour l'instant.	Noch keine Einträge.	Aún no hay entradas.
+228	Alleen het resultaat	Seulement le résultat	Nur das Ergebnis	Solo el resultado
+229	Meer oefenen →	Pratiquer plus →	Mehr üben →	Practicar más →
+230	Fouten herhalen	Revoir mes erreurs	Fehler wiederholen	Repasar errores
+231	Bekijk mijn resultaat →	Voir mon résultat →	Mein Ergebnis →	Ver mi resultado →
+232	Sterke BUY-bias	Fort biais BUY	Starker BUY-Bias	Sesgo BUY fuerte
+233	Structuurbreuk	Cassure de structure	Strukturbruch	Ruptura de estructura
+234	Waar je aan moet werken	Ce qu'il faut travailler	Woran du arbeiten solltest	En qué trabajar
+235	bv. {#} of {#}	ex. {#} ou {#}	z. B. {#} oder {#}	p. ej. {#} o {#}
+236	stap {#} van {#}	étape {#} sur {#}	Schritt {#} von {#}	paso {#} de {#}
+237	○ Markt gesloten	○ Marché fermé	○ Markt geschlossen	○ Mercado cerrado
+238	🎯 Oefenmodus	🎯 Mode pratique	🎯 Übungsmodus	🎯 Modo práctica
+239	Voor je tradet	Avant de trader	Bevor du tradest	Antes de operar
+240	Examen {#} Entries	Examen {#} Entrées	Prüfung {#} Einstiege	Examen {#} Entradas
+241	Higher high (HH)	Plus haut plus haut (HH)	Höheres Hoch (HH)	Máximo más alto (HH)
+242	Marktstructuur	Structure du marché	Marktstruktur	Estructura del mercado
+243	New Yorkse sessie	Session de New York	New-York-Session	Sesión de Nueva York
+244	Klaar om te traden ✓	Prêt à trader ✓	Bereit zum Traden ✓	Listo para operar ✓
+245	Statistieken echte charts	Stats des graphiques réels	Statistik echte Charts	Estadísticas de gráficos reales
+246	Start het examen →	Commencer l'examen →	Prüfung starten →	Empezar el examen →
+247	Stop voor de dag	Arrêter pour la journée	Für den Tag aufhören	Parar por el día
+248	Sweep &amp; bias	Sweep &amp; biais	Sweep &amp; Bias	Sweep &amp; sesgo
+249	Sweep → BUY-idee	Sweep → idée d'achat	Sweep → Kauf-Idee	Sweep → idea de compra
+250	Take profit (TP)	Take profit (TP)	Take-Profit (TP)	Take profit (TP)
+251	Wat is traden?	Qu'est-ce que le trading ?	Was ist Trading?	¿Qué es el trading?
+252	Nog {#} XP tot Trader	{#} XP avant Trader	{#} XP bis Trader	{#} XP para Trader
+253	Een doji: besluiteloos	Un doji : indécis	Ein Doji: unentschlossen	Un doji: indeciso
+254	Bearish engulfing	Englobante baissière	Bärisches Engulfing	Envolvente bajista
+255	Breakout + retest	Cassure + retest	Breakout + Retest	Ruptura + retest
+256	Breakout → geen buy	Cassure → pas d'achat	Breakout → kein Kauf	Ruptura → no comprar
+257	Bullish engulfing	Englobante haussière	Bullisches Engulfing	Envolvente alcista
+258	Verder leren	Continuer d'apprendre	Weiterlernen	Seguir aprendiendo
+259	Engulfing candles	Bougies englobantes	Engulfing-Kerzen	Velas envolventes
+260	Examen: Nieuwsmomenten	Examen : Annonces économiques	Prüfung: News-Ereignisse	Examen: Noticias
+261	Volgende echte chart →	Graphique réel suivant →	Nächster echter Chart →	Siguiente gráfico real →
+262	Nog geen bias: wacht	Pas encore de biais : attends	Noch kein Bias: warte	Aún no hay sesgo: espera
+263	Alleen deze graden	Seulement ces notes	Nur diese Noten	Solo estas notas
+264	Uitdaging van vandaag	Défi du jour	Heutige Challenge	Reto de hoy
+265	Jouw nieuwsroutine	Ta routine news	Deine News-Routine	Tu rutina de noticias
+266	Jouw tradingplan	Ton plan de trading	Dein Trading-Plan	Tu plan de trading
+267	{#} les · examen	{#} leçon · examen	{#} Lektion · Prüfung	{#} lección · examen
+268	{#} van {#} geslaagd	{#} sur {#} réussis	{#} von {#} bestanden	{#} de {#} aprobados
+269	📅 Dagelijkse uitdaging	📅 Défi du jour	📅 Tägliche Challenge	📅 Reto diario
+270	Een marubozu: sterk	Un marubozu : fort	Ein Marubozu: stark	Un marubozu: fuerte
+271	Examen: Soorten candles	Examen : Types de bougies	Prüfung: Kerzentypen	Examen: Tipos de velas
+272	Goed om te weten vandaag	Bon à savoir aujourd'hui	Gut zu wissen heute	Bueno saber hoy
+273	Hij wordt veel groter	Il s'élargit beaucoup	Er wird viel größer	Se hace mucho más grande
+274	Level {#} · Basis	Niveau {#} · Les bases	Level {#} · Grundlagen	Nivel {#} · Lo básico
+275	Londen sweept Azië	Londres balaie l'Asie	London sweept Asien	Londres barre Asia
+276	Herhaal de lessen	Revoir les leçons	Lektionen wiederholen	Repasar las lecciones
+277	Sweep of breakout?	Sweep ou cassure ?	Sweep oder Breakout?	¿Sweep o ruptura?
+278	bv. Goud, EUR/USD	ex. Or, EUR/USD	z. B. Gold, EUR/USD	p. ej. Oro, EUR/USD
+279	{#} lessen · examen	{#} leçons · examen	{#} Lektionen · Prüfung	{#} lecciones · examen
+280	🗺️ Mijn tradingplan	🗺️ Mon plan de trading	🗺️ Mein Trading-Plan	🗺️ Mi plan de trading
+281	Zoveel mogelijk	Le plus possible	So viele wie möglich	Todos los posibles
+282	Beste uren om te traden	Meilleures heures pour trader	Beste Zeiten zum Traden	Mejores horas para operar
+283	Vloeren en plafonds	Planchers et plafonds	Böden und Decken	Suelos y techos
+284	Zo zie je de bias	Comment voir le biais	So erkennst du den Bias	Cómo ver el sesgo
+285	Net boven de zone	Juste au-dessus de la zone	Knapp über der Zone	Justo encima de la zona
+286	Level {#} · Entries	Niveau {#} · Entrées	Level {#} · Einstiege	Nivel {#} · Entradas
+287	Londen en New York	Londres et New York	London und New York	Londres y Nueva York
+288	Alleen om precies {#}	Seulement à {#} pile	Nur genau um {#}	Solo a las {#} en punto
+289	Risico &amp; het plan	Risque &amp; plan	Risiko &amp; Plan	Riesgo &amp; plan
+290	Start de uitdaging	Commencer le défi	Challenge starten	Empezar el reto
+291	Supply &amp; demand	Offre &amp; demande	Supply &amp; Demand	Oferta &amp; demanda
+292	Het tradingjournaal	Le journal de trading	Das Trading-Journal	El diario de trading
+293	Waarom je een plan nodig hebt	Pourquoi il te faut un plan	Warum du einen Plan brauchst	Por qué necesitas un plan
+294	{#}% van het account	{#} % du compte	{#} % des Kontos	{#} % de la cuenta
+295	Na elke trade…	Après chaque trade, je…	Nach jedem Trade…	Después de cada operación…
+296	Entry {#} de bounce	Entrée {#} le rebond	Einstieg {#} der Bounce	Entrada {#} el rebote
+297	FOMO: ga er niet achteraan	FOMO : ne cours pas après	FOMO: nicht hinterherjagen	FOMO: no lo persigas
+298	Groen: prijs ging omhoog	Vert : le prix est monté	Grün: Preis ist gestiegen	Verde: el precio subió
+299	Level {#} · Gevorderd	Niveau {#} · Avancé	Level {#} · Fortgeschritten	Nivel {#} · Avanzado
+300	Level {#} · Beginner	Niveau {#} · Débutant	Level {#} · Anfänger	Nivel {#} · Principiante
+301	Level {#} · Top-down	Niveau {#} · Top-down	Level {#} · Top-down	Nivel {#} · Top-down
+302	Profiel &amp; badges	Profil &amp; badges	Profil &amp; Abzeichen	Perfil &amp; insignias
+303	Rood: prijs ging omlaag	Rouge : le prix a baissé	Rot: Preis ist gefallen	Rojo: el precio bajó
+304	Bekijk heel Level {#}	Voir tout le niveau {#}	Ganzes Level {#} ansehen	Ver todo el nivel {#}
+305	Waar de stops zitten	Où se cachent les stops	Wo die Stops liegen	Dónde se esconden los stops
+306	Nog {#} XP tot Apprentice	{#} XP avant Apprenti	{#} XP bis Lehrling	{#} XP para Aprendiz
+307	Een rustige, normale candle	Une bougie calme et normale	Eine ruhige, normale Kerze	Una vela tranquila y normal
+308	Klik op de <b>LOW</b>.	Clique sur son <b>BAS</b>.	Klicke auf ihr <b>TIEF</b>.	Haz clic en su <b>MÍNIMO</b>.
+309	Juist: de CRT LOW.	Correct : le CRT BAS.	Richtig: das CRT TIEF.	Correcto: el CRT MÍN.
+310	Examen {#} Sweep & bias	Examen {#} Sweep & biais	Prüfung {#} Sweep & Bias	Examen {#} Sweep & sesgo
+311	Net onder je entry	Juste sous ton entrée	Knapp unter deinem Einstieg	Justo debajo de tu entrada
+312	Ma tot zo · beste {#}	Lun à dim · record {#}	Mo bis So · Bestwert {#}	Lun a dom · mejor {#}
+313	Volgende oefentrade →	Trade d'entraînement suivant →	Nächster Übungstrade →	Siguiente operación de práctica →
+314	Alleen na een groot verlies	Seulement après une grosse perte	Nur nach einem großen Verlust	Solo tras una gran pérdida
+315	Checklist voor de sessie	Checklist avant la session	Checkliste vor der Session	Checklist antes de la sesión
+316	Sessies &amp; timing	Sessions &amp; timing	Sessions &amp; Timing	Sesiones &amp; horarios
+317	Stop, targets en “R”	Stop, objectifs et « R »	Stop, Ziele und „R“	Stop, objetivos y «R»
+318	Nemen, het is een setup	Le prendre, c'est un setup	Nehmen, ist ein Setup	Tomarlo, es un setup
+319	Welkom bij de cursus	Bienvenue dans le cours	Willkommen im Kurs	Bienvenido al curso
+320	Welke volgorde klopt?	Quel ordre est le bon ?	Welche Reihenfolge stimmt?	¿Qué orden es el correcto?
+321	Azië, Londen, New York	Asie, Londres, New York	Asien, London, New York	Asia, Londres, Nueva York
+322	Juist: de CRT HIGH.	Correct : le CRT HAUT.	Richtig: das CRT HOCH.	Correcto: el CRT MÁX.
+323	Elke keer dat je er een ziet	Chaque fois que tu en vois un	Jedes Mal, wenn du eins siehst	Cada vez que veas uno
+324	Ik heb mijn tradingplan gelezen	J'ai lu mon plan de trading	Ich habe meinen Trading-Plan gelesen	He leído mi plan de trading
+325	Level {#} · Eindexamen	Niveau {#} · Examen final	Level {#} · Abschlussprüfung	Nivel {#} · Examen final
+326	Nog geen oefentrades	Pas encore de trades d'entraînement	Noch keine Übungstrades	Aún no hay operaciones de práctica
+327	Start een oefentrade	Commencer un trade d'entraînement	Übungstrade starten	Empezar una operación de práctica
+328	🏅 Profiel &amp; badges	🏅 Profil &amp; badges	🏅 Profil &amp; Abzeichen	🏅 Perfil &amp; insignias
+329	Kalm hoofd = goede regels.	Tête calme = bonnes règles.	Ruhiger Kopf = gute Regeln.	Cabeza tranquila = buenas reglas.

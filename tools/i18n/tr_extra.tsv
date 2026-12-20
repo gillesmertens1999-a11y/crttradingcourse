@@ -1,0 +1,71 @@
+Locked	Vergrendeld	Verrouillé	Gesperrt	Bloqueado
+Closed	Gesloten	Fermé	Geschlossen	Cerrado
+Open now	Nu open	Ouvert	Jetzt offen	Abierto
+Rookie	Rookie	Novice	Neuling	Novato
+Apprentice	Apprentice	Apprenti	Lehrling	Aprendiz
+Trader	Trader	Trader	Trader	Trader
+Master	Master	Maître	Meister	Maestro
+Asia (Tokyo)	Azië (Tokio)	Asie (Tokyo)	Asien (Tokio)	Asia (Tokio)
+○ Between sessions	○ Tussen sessies	○ Entre deux sessions	○ Zwischen Sessions	○ Entre sesiones
+● {*}	● {*}	● {*}	● {*}	● {*}
+{*} + {*}	{*} + {*}	{*} + {*}	{*} + {*}	{*} + {*}
+opens in {#}h {#}m · {*}	opent over {#}u {#}m · {*}	ouvre dans {#} h {#} min · {*}	öffnet in {#} Std. {#} Min. · {*}	abre en {#} h {#} min · {*}
+opens in {#}m · {*}	opent over {#}m · {*}	ouvre dans {#} min · {*}	öffnet in {#} Min. · {*}	abre en {#} min · {*}
+closes in {#}h {#}m · {*}	sluit over {#}u {#}m · {*}	ferme dans {#} h {#} min · {*}	schließt in {#} Std. {#} Min. · {*}	cierra en {#} h {#} min · {*}
+closes in {#}m · {*}	sluit over {#}m · {*}	ferme dans {#} min · {*}	schließt in {#} Min. · {*}	cierra en {#} min · {*}
+Price swept the {#}H low and the {#}H candle closed back inside. Your bias?	De prijs sweepte de {#}H-low en de {#}H-candle sloot weer binnen. Je bias?	Le prix a balayé le bas {#}H et la bougie {#}H a clôturé dedans. Ton biais ?	Der Preis hat das {#}H-Tief gesweept und die {#}H-Kerze schloss wieder innen. Dein Bias?	El precio barrió el mínimo de {#}H y la vela de {#}H cerró dentro. ¿Tu sesgo?
+Price swept the {#}H high and the {#}H candle closed back inside. Your bias?	De prijs sweepte de {#}H-high en de {#}H-candle sloot weer binnen. Je bias?	Le prix a balayé le haut {#}H et la bougie {#}H a clôturé dedans. Ton biais ?	Der Preis hat das {#}H-Hoch gesweept und die {#}H-Kerze schloss wieder innen. Dein Bias?	El precio barrió el máximo de {#}H y la vela de {#}H cerró dentro. ¿Tu sesgo?
+First steps	Eerste stappen	Premiers pas	Erste Schritte	Primeros pasos
+Finish your first lesson	Rond je eerste les af	Termine ta première leçon	Beende deine erste Lektion	Termina tu primera lección
+Exam passed	Examen gehaald	Examen réussi	Prüfung bestanden	Examen aprobado
+Pass your first exam	Slaag voor je eerste examen	Réussis ton premier examen	Bestehe deine erste Prüfung	Aprueba tu primer examen
+Perfect score	Perfecte score	Score parfait	Perfekte Punktzahl	Puntuación perfecta
+Get every task right on the first try in an exam	Heb elke taak meteen goed in een examen	Réussis chaque tâche du premier coup dans un examen	Löse in einer Prüfung jede Aufgabe auf Anhieb richtig	Acierta cada tarea a la primera en un examen
+Level {#} complete	Level {#} voltooid	Niveau {#} terminé	Level {#} abgeschlossen	Nivel {#} completado
+Pass every module of Level {#} · {*}	Slaag voor elke module van Level {#} · {*}	Réussis chaque module du niveau {#} · {*}	Bestehe jedes Modul von Level {#} · {*}	Aprueba cada módulo del nivel {#} · {*}
+Practice {#}	Oefening {#}	Pratique {#}	Übung {#}	Práctica {#}
+Finish {#} practice trades	Rond {#} oefentrades af	Termine {#} trades d'entraînement	Beende {#} Übungstrades	Termina {#} operaciones de práctica
+{#}-day streak	{#}-dagen reeks	Série de {#} jours	{#}-Tage-Serie	Racha de {#} días
+Do the daily challenge {#} days in a row	Doe de dagelijkse uitdaging {#} dagen op rij	Fais le défi du jour {#} jours d'affilée	Mach die tägliche Challenge {#} Tage in Folge	Haz el reto diario {#} días seguidos
+Journal habit	Journaalgewoonte	Habitude du journal	Journal-Gewohnheit	Hábito del diario
+Write {#} journal entries	Schrijf {#} journaalnotities	Écris {#} entrées de journal	Schreib {#} Journaleinträge	Escribe {#} entradas en el diario
+Plan maker	Planmaker	Planificateur	Planer	Planificador
+Save your trading plan	Bewaar je tradingplan	Enregistre ton plan de trading	Speichere deinen Trading-Plan	Guarda tu plan de trading
+Pro rank	Pro-rang	Rang Pro	Profi-Rang	Rango Pro
+Reach the Pro rank ({#} XP)	Bereik de Pro-rang ({#} XP)	Atteins le rang Pro ({#} XP)	Erreiche den Profi-Rang ({#} XP)	Alcanza el rango Pro ({#} XP)
+now	nu	maintenant	jetzt	ahora
+{*} · task {#} of {#}	{*} · taak {#} van {#}	{*} · tâche {#} sur {#}	{*} · Aufgabe {#} von {#}	{*} · tarea {#} de {#}
+Review	Herhalen	Révision	Wiederholung	Repaso
+Review now	Nu herhalen	Réviser maintenant	Jetzt wiederholen	Repasar ahora
+Start review ({#})	Start herhaling ({#})	Commencer la révision ({#})	Wiederholung starten ({#})	Empezar repaso ({#})
+Review {#} more →	Nog {#} herhalen →	Réviser encore {#} →	Noch {#} wiederholen →	Repasar {#} más →
+Back	Terug	Retour	Zurück	Atrás
+{#} tries	{#} pogingen	{#} essais	{#} Versuche	{#} intentos
+<b>Review</b><small>{#} tries</small>	<b>Herhalen</b><small>{#} pogingen</small>	<b>Révision</b><small>{#} essais</small>	<b>Wiederholung</b><small>{#} Versuche</small>	<b>Repaso</b><small>{#} intentos</small>
+<b>{#} mistakes</b> to review today	<b>{#} fouten</b> om vandaag te herhalen	<b>{#} erreurs</b> à revoir aujourd'hui	<b>{#} Fehler</b> heute zu wiederholen	<b>{#} errores</b> para repasar hoy
+<b>{#} mistake</b> to review today	<b>{#} fout</b> om vandaag te herhalen	<b>{#} erreur</b> à revoir aujourd'hui	<b>{#} Fehler</b> heute zu wiederholen	<b>{#} error</b> para repasar hoy
+{#} of {#} right. The wrong ones come back tomorrow.	{#} van {#} goed. De foute komen morgen terug.	{#} sur {#} justes. Les erreurs reviennent demain.	{#} von {#} richtig. Die falschen kommen morgen wieder.	{#} de {#} bien. Las falladas vuelven mañana.
+{#} of {#} right. Great: they move to the next step.	{#} van {#} goed. Top: ze gaan naar de volgende stap.	{#} sur {#} justes. Super : elles passent à l'étape suivante.	{#} von {#} richtig. Super: sie rücken eine Stufe weiter.	{#} de {#} bien. Genial: pasan al siguiente paso.
+Answering questions	Vragen beantwoorden	Répondre aux questions	Fragen beantworten	Responder preguntas
+Finding the right candle	De juiste candle vinden	Trouver la bonne bougie	Die richtige Kerze finden	Encontrar la vela correcta
+Marking price levels	Prijslevels markeren	Marquer les niveaux de prix	Preislevel markieren	Marcar niveles de precio
+Drawing zones	Zones tekenen	Tracer les zones	Zonen zeichnen	Dibujar zonas
+Timing the entry	De entry timen	Timing de l'entrée	Einstieg timen	Momento de la entrada
+Working out R	R uitrekenen	Calculer le R	R ausrechnen	Calcular la R
+<b>{*} ({#}%):</b> {*}	<b>{*} ({#}%):</b> {*}	<b>{*} ({#} %) :</b> {*}	<b>{*} ({#} %):</b> {*}	<b>{*} ({#} %):</b> {*}
+Re-read the “Remember” line of each lesson, then retry the exam.	Lees de “Onthoud”-regel van elke les opnieuw en probeer het examen nog eens.	Relis la ligne « Retiens » de chaque leçon, puis refais l'examen.	Lies die „Merke“-Zeile jeder Lektion nochmal und versuch die Prüfung erneut.	Relee la línea «Recuerda» de cada lección y vuelve a hacer el examen.
+Look at where each candle CLOSES, and compare it with the candle right before it.	Kijk waar elke candle SLUIT, en vergelijk met de candle er vlak voor.	Regarde où chaque bougie CLÔTURE, et compare avec la bougie juste avant.	Schau, wo jede Kerze SCHLIESST, und vergleiche mit der Kerze direkt davor.	Mira dónde CIERRA cada vela y compárala con la vela justo anterior.
+The high and low are the very tips of the wicks; the {#}% is exactly halfway between them.	De high en low zijn de uiterste punten van de wicks; het {#}% ligt precies halverwege.	Le haut et le bas sont les pointes des mèches ; les {#} % sont pile au milieu.	Hoch und Tief sind die äußersten Spitzen der Dochte; die {#} % liegen genau in der Mitte.	El máximo y el mínimo son las puntas de las mechas; el {#} % está justo en el medio.
+A zone is only the small pause candles right before the big move, not the move itself.	Een zone is alleen de kleine pauzecandles vlak voor de grote beweging, niet de beweging zelf.	Une zone, ce sont seulement les petites bougies de pause juste avant le grand mouvement, pas le mouvement lui-même.	Eine Zone sind nur die kleinen Pause-Kerzen direkt vor der großen Bewegung, nicht die Bewegung selbst.	Una zona son solo las velas pequeñas de pausa justo antes del gran movimiento, no el movimiento en sí.
+Wait until a candle CLOSES back out of the zone. Pressing too early is the most common mistake.	Wacht tot een candle weer uit de zone SLUIT. Te vroeg drukken is de meest gemaakte fout.	Attends qu'une bougie CLÔTURE de nouveau hors de la zone. Appuyer trop tôt est l'erreur la plus fréquente.	Warte, bis eine Kerze wieder außerhalb der Zone SCHLIESST. Zu früh drücken ist der häufigste Fehler.	Espera a que una vela CIERRE de nuevo fuera de la zona. Pulsar demasiado pronto es el error más común.
+R = reward ÷ risk. Write both distances down first, then divide.	R = winst ÷ risico. Schrijf eerst beide afstanden op, deel dan.	R = gain ÷ risque. Écris d'abord les deux distances, puis divise.	R = Gewinn ÷ Risiko. Schreib erst beide Abstände auf, dann teile.	R = beneficio ÷ riesgo. Anota primero las dos distancias y luego divide.
+Trades where you felt <b>{*}</b>: {#} trades, {#}R. Skip trading when you feel {*}.	Trades waarbij je je <b>{*}</b> voelde: {#} trades, {#}R. Trade niet als je je {*} voelt.	Trades où tu te sentais <b>{*}</b> : {#} trades, {#}R. Ne trade pas quand tu te sens {*}.	Trades, bei denen du <b>{*}</b> warst: {#} Trades, {#}R. Trade nicht, wenn du {*} bist.	Operaciones en las que estabas <b>{*}</b>: {#} operaciones, {#}R. No operes cuando estés {*}.
+e.g. {#}H low swept, closed back inside, demand bounce. Followed my plan.	bv. {#}H-low gesweept, weer binnen gesloten, demand-bounce. Mijn plan gevolgd.	ex. bas {#}H balayé, clôture dedans, rebond sur demande. Plan suivi.	z. B. {#}H-Tief gesweept, wieder innen geschlossen, Demand-Bounce. Plan befolgt.	p. ej. mínimo de {#}H barrido, cierre dentro, rebote en demanda. Seguí mi plan.
+Couldn't load the chart	Kon de chart niet laden	Impossible de charger le graphique	Chart konnte nicht geladen werden	No se pudo cargar el gráfico
+{*}. Check your internet connection and try again.	{*}. Controleer je internetverbinding en probeer opnieuw.	{*}. Vérifie ta connexion internet et réessaie.	{*}. Prüf deine Internetverbindung und versuch es erneut.	{*}. Revisa tu conexión a internet e inténtalo de nuevo.
+No setups found	Geen setups gevonden	Aucun setup trouvé	Keine Setups gefunden	No se encontraron setups
+No real {*} setup in the last {#} days. Try another market.	Geen echte {*}-setup in de laatste {#} dagen. Probeer een andere markt.	Aucun vrai setup {*} ces {#} derniers jours. Essaie un autre marché.	Kein echtes {*}-Setup in den letzten {#} Tagen. Versuch einen anderen Markt.	Ningún setup real de {*} en los últimos {#} días. Prueba otro mercado.
+{#} to review today	{#} om vandaag te herhalen	{#} à revoir aujourd'hui	{#} heute zu wiederholen	{#} para repasar hoy
+No data yet	Nog geen gegevens	Pas encore de données	Noch keine Daten	Aún no hay datos
+Do some lessons, exams or practice trades first.	Doe eerst wat lessen, examens of oefentrades.	Fais d'abord quelques leçons, examens ou trades d'entraînement.	Mach zuerst ein paar Lektionen, Prüfungen oder Übungstrades.	Haz primero algunas lecciones, exámenes u operaciones de práctica.
+<b>{#}</b><span>XP · {#} to {*}</span>	<b>{#}</b><span>XP · {#} tot {*}</span>	<b>{#}</b><span>XP · {#} avant {*}</span>	<b>{#}</b><span>XP · {#} bis {*}</span>	<b>{#}</b><span>XP · {#} para {*}</span>
