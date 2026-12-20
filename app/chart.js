@@ -41,6 +41,10 @@
       this.lines = []; this.zones = []; this.marks = []; this.userLines = [];
       this.highlight = null; this.userBox = null;
       this.fixedRange = opts.range || null;
+      this.xlabels = opts.xlabels || [];   // [{i, text}] clock along the bottom
+      this.title = opts.title || '';       // big label top-left, e.g. '4H chart'
+      this.vlines = [];                    // [{i, label, color}]
+      this.pad.b = this.xlabels.length ? 30 : 14;
       this.draw();
     }
 
@@ -114,6 +118,10 @@
         g.strokeStyle = C.grid; g.lineWidth = 1; g.beginPath(); g.moveTo(this.pad.l, yy); g.lineTo(W - this.pad.r, yy); g.stroke();
         g.fillStyle = C.text; g.fillText(v.toFixed(2), W - this.pad.r + 8, yy);
       }
+      // time labels + vertical lines
+      g.font = '12px Figtree, system-ui, sans-serif';
+      for (const t of this.xlabels || []) { const xx = this.x(t.i); g.strokeStyle = C.grid; g.beginPath(); g.moveTo(xx, this.pad.t); g.lineTo(xx, H - this.pad.b); g.stroke(); g.fillStyle = C.text; g.textAlign = 'center'; g.fillText(t.text, xx, H - 14); g.textAlign = 'left'; }
+      for (const v of this.vlines || []) { const xx = this.x(v.i) - this.cw() / 2; g.strokeStyle = v.color; g.lineWidth = 1.5; g.setLineDash([5, 4]); g.beginPath(); g.moveTo(xx, this.pad.t); g.lineTo(xx, H - this.pad.b); g.stroke(); g.setLineDash([]); if (v.label) tagAt(g, xx + 4, this.pad.t + 14, v.label, v.color, 'left'); }
       // zones
       for (const z of this.zones) {
         const x0 = z.i0 == null ? this.pad.l : this.x(z.i0) - this.cw() / 2;
@@ -165,6 +173,7 @@
         g.fillStyle = 'rgba(255,255,255,0.12)'; g.fillRect(x0, this.y(b.top), x1 - x0, this.y(b.bot) - this.y(b.top));
         g.strokeStyle = C.user; g.lineWidth = 2; g.setLineDash([5, 4]); g.strokeRect(x0, this.y(b.top), x1 - x0, this.y(b.bot) - this.y(b.top)); g.setLineDash([]);
       }
+      if (this.title) { g.font = 'bold 22px Figtree, system-ui, sans-serif'; g.fillStyle = 'rgba(255,183,77,0.9)'; g.textBaseline = 'top'; g.fillText(this.title, this.pad.l + 12, this.pad.t + 6); g.textBaseline = 'middle'; }
       // crosshair
       if (this.mouse && this.mode) {
         const m = this.mouse;

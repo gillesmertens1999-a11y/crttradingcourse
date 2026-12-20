@@ -334,4 +334,6 @@
   }
 
   window.EXAMS = { basics, structure, rangeExam, sweepExam, zonesExam, entriesExam, riskExam, finalExam };
+  // shared helpers for exams2.js (new exams, practice mode, daily challenge)
+  window.EXH = { rng, gauss, walk, K, peak, fix, chain, zoneOf, boxCheck, small, ok, no };
 })();
