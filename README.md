@@ -2,7 +2,7 @@
 
 © 2026 MrtnsTrades. All rights reserved. See [LICENSE](LICENSE).
 
-Learn trading from zero, step by step, in **4 levels and 15 modules**: basics, candle types, market structure, stop hunts and the CRT range, sweeps and bias, supply & demand, entries, sessions & timing, top-down analysis, risk, psychology & journaling, news events, your own trading plan, prop firm rules, and a final exam.
+Learn trading from zero, step by step, in **4 levels and 21 modules**: basics, order types, candle types, market structure, stop hunts and the CRT range, sweeps and bias, which CRT level matters, supply & demand, entries, sessions & timing, top-down analysis, the dollar (DXY), risk, futures basics, trade management, psychology & journaling, drawdown maths, news events, your own trading plan, prop firm rules, and a final exam.
 
 Every module has short lessons with pictures, then a **chart exam** where you do it yourself: click candles and price levels, drag boxes over zones, replay a chart candle by candle and press **BUY** or **SELL** at the right moment, and place your own stop and targets. Every wrong answer explains why it is wrong.
 
@@ -61,11 +61,12 @@ npm run dist
 | `app/index.html`, `app/style.css` | The app's screens |
 | `app/app.js` | Levels, modules, lessons, exam player, XP and badges, practice, daily challenge, journal, plan, glossary |
 | `app/exams2.js` | The newer exams and the practice / daily trade generator |
+| `app/exams3.js` | Exams for order types, CRT levels, DXY, futures, trade management, drawdown |
 | `app/glossary.js` | Glossary words |
 | `app/brand.js` | Keeps the ownership notice visible |
 | `app/real.js` | Finds real CRT setups in real 5-minute data (same rules as the indicator) |
 | `app/features.js` | Flashcards, mistake review, weak spots, session clock, checklist, journal stats, sounds and confetti |
-| `app/lessons.js` | Lesson text (35 lessons) |
+| `app/lessons.js` | Lesson text (47 lessons) |
 | `app/pictures.js`, `app/pics.js` | Lesson pictures (SVG with real text) and the code that shows and translates them |
 | `app/backtest.js` | Backtest mode |
 | `app/exams.js` | The 8 chart exams |

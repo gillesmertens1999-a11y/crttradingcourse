@@ -13,7 +13,7 @@ for(const f of ['tr_b1.tsv','tr_b2.tsv','tr_b3.tsv','tr_b4.tsv','tr_b5.tsv','tr_
     if(c.length!==5){console.log('COLS',f,i,c.length);bad++;continue}
     L.forEach((l,j)=>{ if(ph(c[j+1])!==ph(keys[i])){console.log('PH',l,i,keys[i],'=>',c[j+1]);bad++} tr[l][i]=c[j+1]; }); }
 const allKeys=keys.slice();
-for(const line of ['tr_extra.tsv','tr_pics.tsv','tr_v15.tsv'].map(f=>fs.readFileSync(f,'utf8')).join('\n').split('\n')){ if(!line.trim())continue; const c=line.split('\t'); const i=allKeys.length; allKeys.push(c[0]); L.forEach((l,j)=>{ if(ph(c[j+1])!==ph(c[0])){console.log('PH',l,c[0]);bad++} tr[l][i]=c[j+1]; }); }
+for(const line of ['tr_extra.tsv','tr_pics.tsv','tr_v15.tsv','tr_v16a.tsv','tr_v16b.tsv'].map(f=>fs.readFileSync(f,'utf8')).join('\n').split('\n')){ if(!line.trim())continue; const c=line.split('\t'); const i=allKeys.length; allKeys.push(c[0]); L.forEach((l,j)=>{ if(ph(c[j+1])!==ph(c[0])){console.log('PH',l,c[0]);bad++} tr[l][i]=c[j+1]; }); }
 const missing=keys.map((k,i)=>i).filter(i=>!skip.has(i)&&tr.nl[i]==null);
 console.log('missing',missing.length,missing.slice(0,20),'bad',bad);
 for(const i of skip){ for(const l of L) tr[l][i]=null; }

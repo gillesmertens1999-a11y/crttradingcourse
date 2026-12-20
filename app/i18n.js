@@ -29,12 +29,15 @@
   }
   function trCore(s, depth) {
     if (exact.has(s)) return exact.get(s);
+    let partial = null;
     for (const p of pats) {
       const m = p.re.exec(s); if (!m) continue;
-      let i = 0; // {#} / {*} fill in order; {#2} / {*1} pick a slot when a language needs another word order
-      return p.out.replace(/\{[#*](\d?)\}/g, (_, d) => { const j = d ? +d : ++i, v = m[j], kind = p.kinds[j - 1]; return kind === '*' && depth < 6 ? tr(v, depth + 1) : v; });
+      let i = 0, gotAll = true; // {#} / {*} fill in order; {#2} / {*1} pick a slot when a language needs another word order
+      const out = p.out.replace(/\{[#*](\d?)\}/g, (_, d) => { const j = d ? +d : ++i, v = m[j], kind = p.kinds[j - 1]; if (kind !== '*') return v; const t = depth < 6 ? tr(v, depth + 1) : v; if (t === v && /[a-z]{3}/i.test(v)) gotAll = false; return t; });
+      if (gotAll) return out;
+      if (partial === null) partial = out; // some piece stayed English: maybe this pattern split the text in the wrong place, so try the next one
     }
-    return s;
+    return partial === null ? s : partial;
   }
   function tr(s, depth = 0) {
     if (lang === 'en' || s == null) return s;

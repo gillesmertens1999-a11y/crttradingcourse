@@ -7,12 +7,12 @@ GREY = "#434651"
 
 # o1: where each order type sits compared to the price now
 fig, ax = fig_ax((0, 14), (0, 10))
-xs = np.linspace(0.5, 6.5, 60); ax.plot(xs, 5 + 0.6 * np.sin(xs * 2.2) + (xs - 0.5) * 0.05, color=TXT, lw=3)
-ax.plot([6.5, 9.0], [5.3, 5.3], color=TXT, lw=1.5, ls=":"); tag(ax, 7.0, 5.3, "PRICE NOW", GREY, size=12)
+xs = np.linspace(0.5, 4.8, 60); ax.plot(xs, 5 + 0.6 * np.sin(xs * 3.0) + (xs - 0.5) * 0.07, color=TXT, lw=3)
+ax.plot([4.8, 7.2], [5.3, 5.3], color=TXT, lw=1.5, ls=":"); tag(ax, 5.2, 5.3, "PRICE NOW", GREY, size=12)
 rows = [(8.6, "SELL LIMIT", "sell HIGHER than now (at a supply zone)", DN), (7.2, "BUY STOP", "buy when price breaks UP through a level", UP),
-        (3.4, "SELL STOP", "sell when price breaks DOWN  ·  also how a BUY's stop loss works", DN), (2.0, "BUY LIMIT", "buy LOWER than now (at a demand zone)", UP)]
+        (3.4, "SELL STOP", "sell when price breaks DOWN (= a BUY's stop loss)", DN), (2.0, "BUY LIMIT", "buy LOWER than now (at a demand zone)", UP)]
 for y, name, what, col in rows:
-    ax.plot([6.5, 9.0], [y, y], color=col, lw=2.5, ls="--"); tag(ax, 7.0, y, name, col, size=12); note(ax, 9.3, y, what, MUTED, 11)
+    ax.plot([4.8, 7.2], [y, y], color=col, lw=2.5, ls="--"); tag(ax, 5.2, y, name, col, size=12); note(ax, 7.5, y, what, MUTED, 11)
 note(ax, 0.5, 9.6, "MARKET order = in right now, at the price you can get (can slip a little)", TXT, 14)
 note(ax, 0.5, 0.6, "Limit = a better price than now.   Stop = a worse price than now, when price moves.", GOLD, 13)
 save(fig, "o1_orders.png")
