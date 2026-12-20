@@ -15,6 +15,7 @@ Also in the app:
 - **Session clock** and a **Before you trade** checklist
 - **Daily challenge**: one new chart a day, with a streak
 - **Journal** with stats (R curve, results by setup, grade, market and feeling), **My trading plan** and a **Glossary**
+- **5 languages**: English, Nederlands, Français, Deutsch, Español (pick it at the top right; the lesson pictures stay in English)
 - **Auto-update**: the installed app updates itself
 
 Progress is saved on your computer.
@@ -64,6 +65,7 @@ npm run dist
 | `app/features.js` | Flashcards, mistake review, weak spots, session clock, checklist, journal stats, sounds and confetti |
 | `app/lessons.js` | Lesson text (32 lessons) |
 | `app/exams.js` | The 8 chart exams |
+| `app/i18n.js`, `app/i18n/` | Translations: `keys.js` lists the English texts, `nl.js`, `fr.js`, `de.js`, `es.js` give them in the same order |
 | `app/chart.js` | The small candlestick chart used in the exams |
 | `app/img/` | Lesson pictures |
 | `indicator/CRT_SD_Benner.pine` | The TradingView indicator (Pine Script v6) this course teaches |

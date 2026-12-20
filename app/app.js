@@ -128,6 +128,10 @@
     if (!armed) { armed = true; reset.textContent = 'Click again to reset everything'; setTimeout(() => { armed = false; reset.textContent = 'Reset progress'; }, 3000); return; }
     P = fresh(); save(); armed = false; reset.textContent = 'Reset progress'; go('home');
   });
+  // language picker
+  const langSel = document.getElementById('langSel');
+  langSel.innerHTML = Object.entries(window.I18N.LANGS).map(([k, v]) => `<option value="${k}" ${k === window.I18N.lang ? 'selected' : ''}>${v}</option>`).join('');
+  langSel.onchange = () => window.I18N.setLang(langSel.value);
   // light / dark theme (dark is the default)
   const themeBtn = document.getElementById('themeBtn');
   function setTheme(t) { document.documentElement.dataset.theme = t; themeBtn.textContent = t === 'dark' ? '☀' : '☾'; try { localStorage.setItem('crt-theme', t); } catch { /* ignore */ } if (window.__chart) window.__chart.draw(); }
@@ -158,7 +162,7 @@
     const now = new Date(), monday = new Date(now); monday.setDate(now.getDate() - ((now.getDay() + 6) % 7));
     const week = [...Array(7)].map((_, k) => { const d = new Date(monday); d.setDate(monday.getDate() + k); const s = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; return !!P.daily.results[s]; });
     view.innerHTML = `
-      <div class="head"><div><div class="date">${now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short' })} · ${FX.sessionChip()}</div><h1>${started ? 'Welcome back' : 'Welcome to the course'}</h1></div>
+      <div class="head"><div><div class="date">${now.toLocaleDateString(window.I18N.locale(), { weekday: 'long', day: 'numeric', month: 'short' })} · ${FX.sessionChip()}</div><h1>${started ? 'Welcome back' : 'Welcome to the course'}</h1></div>
         <div class="row"><button class="btn" data-go="practice">🎯 Practice</button><button class="btn gold" id="goNext">${nm ? (started ? 'Continue learning' : 'Start learning') : 'Practise more'}</button></div></div>
       <div class="grid2">
         <div class="card">${nm ? `<div class="kick">Continue<span>Level ${nm.level} · module ${nextI + 1} of ${MODS.length}</span></div>
@@ -469,7 +473,7 @@
     if (!found.length) { view.innerHTML = `<div class="head"><div><h1>No setups found</h1><div class="lead">No real ${m.name} setup in the last 60 days. Try another market.</div></div></div><button class="btn" id="bk">Back</button>`; view.querySelector('#bk').onclick = () => go('real'); return; }
     const unseen = found.filter(x => !P.realSeen.includes(m.id + '|' + x.when)), sc = (unseen.length ? unseen : found)[Math.floor(Math.random() * (unseen.length || found.length))];
     P.realSeen.push(m.id + '|' + sc.when); P.realSeen = P.realSeen.slice(-300); save();
-    const title = `Real chart · ${m.name} · ${new Date(sc.when).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}`;
+    const title = `Real chart · ${m.name} · ${new Date(sc.when).toLocaleDateString(window.I18N.locale(), { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}`;
     runExam(Object.assign(window.PRACTICE.tasks(sc, title), { area: 'real', reviewSrc: 'practice' }), (score, total, S) => {
       const r = P.real; r.n++; r.steps += total; r.ok += score; r.R += S.R || 0; if ((S.R || 0) > 0) r.wins++; save();
       addXP(5 * score + 10, 'real chart trade'); checkBadges();
@@ -545,16 +549,16 @@
       <div class="stats"><div><b>${n}</b><span>entries</span></div><div><b>${n ? Math.round(wins / n * 100) : 0}%</b><span>win rate</span></div><div><b>${tot >= 0 ? '+' : ''}${tot.toFixed(1)}R</b><span>total</span></div></div>
       <form id="jf" class="form">
         <label>Date<input name="date" type="date" value="${today()}"></label>
-        <label>Market<select name="market"><option>Gold</option><option>EUR/USD</option><option>Nasdaq</option><option>Other</option></select></label>
-        <label>Side<select name="side"><option>BUY</option><option>SELL</option></select></label>
-        <label>Setup<select name="setup"><option>Bounce</option><option>Breakout + retest</option><option>Other</option></select></label>
-        <label>Grade<select name="grade"><option>A+</option><option>B</option><option>C</option></select></label>
+        <label>Market<select name="market"><option value="Gold">Gold</option><option value="EUR/USD">EUR/USD</option><option value="Nasdaq">Nasdaq</option><option value="Other">Other</option></select></label>
+        <label>Side<select name="side"><option value="BUY">BUY</option><option value="SELL">SELL</option></select></label>
+        <label>Setup<select name="setup"><option value="Bounce">Bounce</option><option value="Breakout + retest">Breakout + retest</option><option value="Other">Other</option></select></label>
+        <label>Grade<select name="grade"><option value="A+">A+</option><option value="B">B</option><option value="C">C</option></select></label>
         <label>Result (R)<input name="r" type="number" step="0.1" placeholder="e.g. 2.5 or -1" required></label>
-        <label>Feeling<select name="feel"><option>calm</option><option>scared</option><option>rushed</option><option>angry</option><option>excited</option></select></label>
+        <label>Feeling<select name="feel"><option value="calm">calm</option><option value="scared">scared</option><option value="rushed">rushed</option><option value="angry">angry</option><option value="excited">excited</option></select></label>
         <label class="wide">Why I took it / what I learned<textarea name="note" rows="2" placeholder="e.g. 4H low swept, closed back inside, demand bounce. Followed my plan."></textarea></label>
         <button class="btn gold" type="submit">Save entry</button>
       </form>
-      <div class="jlist">${j.slice().reverse().map((e, k) => `<div class="jrow"><span>${esc(e.date)}</span><span>${esc(e.market)}</span><span>${esc(e.side)}</span><span>${esc(e.grade)}</span>
+      <div class="jlist">${j.slice().reverse().map((e, k) => `<div class="jrow"><span>${esc(e.date)}</span><span>${esc(t(e.market))}</span><span>${esc(t(e.side))}</span><span>${esc(e.grade)}</span>
         <span class="${e.r > 0 ? 'pos' : e.r < 0 ? 'neg' : ''}">${e.r > 0 ? '+' : ''}${(+e.r).toFixed(1)}R</span><span class="${['angry', 'rushed'].includes(e.feel) ? 'neg' : ''}">${esc(e.feel)}</span><span class="note">${esc(e.note)}</span>
         <button class="x" data-del="${n - 1 - k}" title="Delete">✕</button></div>`).join('') || '<p class="hint">No entries yet.</p>'}</div>${FX.journalStats(j)}`;
     FX.drawCurve(view.querySelector('#rcurve'), j);
@@ -626,4 +630,5 @@
 
   checkBadges();
   go('home');
+  window.I18N.start();
 })();

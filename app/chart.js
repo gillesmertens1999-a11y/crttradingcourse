@@ -121,7 +121,7 @@
       const [lo, hi] = this.range();
       // grid + price scale
       const step = niceStep((hi - lo) / 7);
-      if (!this.candles.length) { g.fillStyle = C.text; g.font = '15px Inter, system-ui, sans-serif'; g.textAlign = 'center'; g.fillText('No chart for this question', W / 2, H / 2); g.textAlign = 'left'; return; }
+      if (!this.candles.length) { g.fillStyle = C.text; g.font = '15px Inter, system-ui, sans-serif'; g.textAlign = 'center'; g.fillText(window.I18N ? window.I18N.tr('No chart for this question') : 'No chart for this question', W / 2, H / 2); g.textAlign = 'left'; return; }
       g.font = '12px Figtree, system-ui, sans-serif'; g.textBaseline = 'middle';
       for (let v = Math.ceil(lo / step) * step; v <= hi; v += step) {
         const yy = this.y(v);
@@ -186,7 +186,7 @@
       // ownership watermark
       g.font = '12px Figtree, system-ui, sans-serif'; g.fillStyle = 'rgba(154,161,177,0.35)'; g.textBaseline = 'alphabetic';
       g.fillText('CRT Trading Course™ · © MrtnsTrades', this.pad.l + 10, H - this.pad.b - 8); g.textBaseline = 'middle';
-      if (this.title) { g.font = 'bold 22px Figtree, system-ui, sans-serif'; g.fillStyle = light ? '#8A6A1F' : '#D4AF54'; g.textBaseline = 'top'; g.fillText(this.title, this.pad.l + 12, this.pad.t + 6); g.textBaseline = 'middle'; }
+      if (this.title) { g.font = 'bold 22px Figtree, system-ui, sans-serif'; g.fillStyle = light ? '#8A6A1F' : '#D4AF54'; g.textBaseline = 'top'; g.fillText(window.I18N ? window.I18N.tr(this.title) : this.title, this.pad.l + 12, this.pad.t + 6); g.textBaseline = 'middle'; }
       // crosshair
       if (this.mouse && this.mode) {
         const m = this.mouse;
@@ -206,6 +206,7 @@
     return `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},${a})`;
   }
   function tagAt(g, x, y, text, color, align) {
+    if (window.I18N) text = window.I18N.tr(text);
     g.font = 'bold 12px Figtree, system-ui, sans-serif';
     const tw = g.measureText(text).width + 12, h = 20;
     const x0 = align === 'right' ? x - tw : align === 'center' ? x - tw / 2 : x;

@@ -174,7 +174,8 @@
   function nextChange(test, now) { const was = test(now); for (let m = 5; m <= 72 * 60; m += 5) { const t = new Date(now.getTime() + m * 60e3); if (test(t) !== was) return t; } return null; }
   const hm = d => d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
   const until = (t, now) => { const m = Math.round((t - now) / 60e3), h = Math.floor(m / 60); return h ? `${h}h ${m % 60}m` : `${m}m`; };
-  F.sessionChip = () => { const o = F.openSessions(); return o === null ? '○ Market closed' : o.length ? '● ' + o.map(s => s.name.split(' ')[0]).join(' + ') : '○ Between sessions'; };
+  const SHORT = { asia: 'Asia', london: 'London', ny: 'New York' };
+  F.sessionChip = () => { const o = F.openSessions(); return o === null ? '○ Market closed' : o.length ? '● ' + o.map(s => SHORT[s.id]).join(' + ') : '○ Between sessions'; };
   F.sessionPage = ctx => {
     const now = new Date(), open = F.openSessions(now);
     const day0 = new Date(now); day0.setHours(0, 0, 0, 0);
@@ -183,12 +184,12 @@
     const nowPct = (now - day0) / 864e5 * 100;
     const nyNews = (() => { for (let i = 0; i < steps; i++) { const t = new Date(day0.getTime() + i * 15 * 60e3), p = partsIn('America/New_York', t); if (Math.abs(p.h - 8.5) < 0.01) return hm(t); } return '14:30'; })();
     const nasdaq = (() => { for (let i = 0; i < steps; i++) { const t = new Date(day0.getTime() + i * 15 * 60e3), p = partsIn('America/New_York', t); if (Math.abs(p.h - 9.5) < 0.01) return hm(t); } return '15:30'; })();
-    const rows = SESS.map(s => { const on = open && open.includes(s), nx = nextChange(t => isOpen(s, t), now); return `<div class="srow"><span class="sdot" style="background:${s.color}"></span><b>${s.name}</b><span class="pill ${on ? 'ok' : ''}">${on ? 'Open' : 'Closed'}</span><span class="mut">${nx ? (on ? 'closes in ' : 'opens in ') + until(nx, now) + ' · ' + hm(nx) : ''}</span></div>`; }).join('');
+    const rows = SESS.map(s => { const on = open && open.includes(s), nx = nextChange(t => isOpen(s, t), now); return `<div class="srow"><span class="sdot" style="background:${s.color}"></span><b>${s.name}</b><span class="pill ${on ? 'ok' : ''}">${on ? 'Open now' : 'Closed'}</span><span class="mut">${nx ? (on ? 'closes in ' : 'opens in ') + until(nx, now) + ' · ' + hm(nx) : ''}</span></div>`; }).join('');
     ctx.view.innerHTML = `<div class="head"><div><div class="kick">Session clock</div><h1>${open === null ? 'Market closed (weekend)' : open.length ? open.map(s => s.name).join(' + ') + ' open' : 'Between sessions'}</h1>
       <div class="mut">Your time: ${hm(now)} · all times below are in your own time zone${open === null ? ' · the bars show normal weekday hours' : ''}</div></div></div>
       <div class="card"><div class="tl">${[0, 3, 6, 9, 12, 15, 18, 21].map(h => `<span class="tlh" style="left:${h / 24 * 100}%">${String(h).padStart(2, '0')}:00</span>`).join('')}
         ${bars.map(({ s, segs }, k) => segs.map(([a, b]) => `<i class="tlb" style="top:${26 + k * 34}px;left:${a / steps * 100}%;width:${(b - a) / steps * 100}%;background:${s.color}">${s.name}</i>`).join('')).join('')}
-        <span class="tln" style="left:${nowPct}%"></span></div></div>
+        <span class="tln" data-l="${window.t ? window.t('now') : 'now'}" style="left:${nowPct}%"></span></div></div>
       <div class="grid2" style="margin-top:18px"><div class="card">${rows}</div>
       <div class="card gold"><div class="kick">Good to know today</div><ul class="lead"><li>Busiest hours: when London and New York are both open.</li><li>US news usually comes out at <b>${nyNews}</b> your time.</li><li>The Nasdaq (US stocks) opens at <b>${nasdaq}</b> your time.</li><li>Fake moves are more common in quiet hours.</li></ul></div></div>`;
   };

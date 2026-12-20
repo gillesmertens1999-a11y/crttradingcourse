@@ -11,15 +11,21 @@
 </head>
 <body>
 <header id="topbar">
-  <div class="logo">CRT <span>TRADING COURSE</span></div>
+  <div class="logo" data-no-i18n>CRT <span>TRADING COURSE</span></div>
   <nav id="hubs"></nav>
-  <div class="tr"><button class="sess" id="sess" title="Session clock"></button><button class="ib" id="soundBtn" title="Sound on / off"></button><button class="ib" id="themeBtn" title="Light / dark"></button><div id="me"></div></div>
+  <div class="tr"><select id="langSel" class="lang" data-no-i18n title="Language"></select><button class="sess" id="sess" title="Session clock"></button><button class="ib" id="soundBtn" title="Sound on / off"></button><button class="ib" id="themeBtn" title="Light / dark"></button><div id="me"></div></div>
 </header>
 <div id="subbar"><nav id="subs"></nav><div id="subinfo"></div></div>
 <div id="upd" class="upd" hidden></div>
 <main id="view"></main>
 <footer id="tm">© 2026 MrtnsTrades · CRT Trading Course™ · All rights reserved<span class="sp"></span><span id="ver"></span><button id="reset">Reset progress</button></footer>
 <div id="toasts"></div>
+<script src="i18n.js"></script>
+<script src="i18n/keys.js"></script>
+<script src="i18n/nl.js"></script>
+<script src="i18n/fr.js"></script>
+<script src="i18n/de.js"></script>
+<script src="i18n/es.js"></script>
 <script src="lessons.js"></script>
 <script src="glossary.js"></script>
 <script src="chart.js"></script>
