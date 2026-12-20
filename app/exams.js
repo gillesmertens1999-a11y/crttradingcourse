@@ -84,8 +84,10 @@
           check: (p, ch) => ch.pxDist(p.price, d[k].l) <= 10 ? ok('Correct, that is the low.') : no(p.price > d[k].l ? 'A bit too high. The low is the very BOTTOM of the wick.' : 'A bit too low. The low is where the wick ends.'),
           reveal: ch => ch.lines.push({ price: d[k].l, color: BLUE, label: 'LOW' }) },
         { kind: 'choice', q: 'Is the marked candle <b>green</b> or <b>red</b>?', options: ['Green: price went up', 'Red: price went down'], answer: green ? 0 : 1,
+          wrong: green ? [null, 'It is green: its close is higher than its open, so price went up. Red would mean it closed lower.'] : ['It is red: its close is lower than its open, so price went down. Green would mean it closed higher.', null],
           why: green ? 'It closed higher than it opened.' : 'It closed lower than it opened.' },
-        { kind: 'choice', q: 'Your chart is on 5 minutes. How many 5m candles make one 1H candle?', options: ['6', '12', '60'], answer: 1, why: '60 minutes ÷ 5 minutes = 12 candles.' }
+        { kind: 'choice', q: 'Your chart is on 5 minutes. How many 5m candles make one 1H candle?', options: ['6', '12', '60'], answer: 1, wrong: ['6 candles × 5 minutes = only 30 minutes. One hour has 60 minutes.', null, '60 would be 1-minute candles. With 5-minute candles it is 60 ÷ 5 = 12.'],
+          why: '60 minutes ÷ 5 minutes = 12 candles.' }
       ]
     };
   }
@@ -103,7 +105,8 @@
       title: 'Exam 2: Market structure', intro: 'Read the stairs: higher highs, higher lows, and where the trend breaks.',
       tasks: [
         { kind: 'choice', q: 'Look at the <b>left part</b> of the chart, up to the highest point. What trend is it?', setup: ch => ch.setData(d),
-          options: ['Up trend: higher highs + higher lows', 'Down trend: lower highs + lower lows', 'Sideways'], answer: 0, why: 'Every high and every low is higher than the one before: stairs going up.' },
+          options: ['Up trend: higher highs + higher lows', 'Down trend: lower highs + lower lows', 'Sideways'], answer: 0, wrong: [null, 'A down trend needs LOWER highs and lower lows. Here every new high and every new low is higher than the one before.', 'Sideways means the highs and lows stay at about the same price. Here they keep climbing, like stairs going up.'],
+          why: 'Every high and every low is higher than the one before: stairs going up.' },
         { kind: 'candle', q: 'Click the <b>last higher low</b> before the big drop (the last low of the up trend).',
           check: p => Math.abs(p.i - 28) <= 1 ? ok('Yes! That is the last higher low. If price closes under it, the up trend is over.') : no(p.i > 36 ? 'That is after the top. Look for the last LOW before the highest point.' : 'That is an older low. Find the LAST one before the top.'),
           reveal: ch => ch.marks.push({ i: 28, price: d[28].l, text: 'last HL', color: GREEN, up: true }) },
@@ -111,7 +114,8 @@
           setup: ch => { ch.lines.push({ price: lvl, color: GOLD, dash: true, label: 'last HL', i0: 28 }); ch.draw(); },
           check: p => p.i === brk ? ok('Correct! That close under the last higher low breaks the up trend.') : no(p.i < brk ? 'That candle did not CLOSE under the line yet. Look a bit further right.' : 'Price had already closed under the line earlier. Find the FIRST close under it.'),
           reveal: ch => ch.marks.push({ i: brk, price: d[brk].l, text: 'BREAK', color: RED, up: true }) },
-        { kind: 'choice', q: 'After the break, price makes a <b>lower high</b>. What is the trend now?', options: ['Still up', 'Down'], answer: 1, why: 'The stairs broke and the next high was lower: now it is a down trend.' }
+        { kind: 'choice', q: 'After the break, price makes a <b>lower high</b>. What is the trend now?', options: ['Still up', 'Down'], answer: 1, wrong: ['The up trend ended the moment a candle closed under the last higher low. After that price made a lower high: that is a down trend.', null],
+          why: 'The stairs broke and the next high was lower: now it is a down trend.' }
       ]
     };
   }
@@ -166,12 +170,16 @@
           setup: ch => { ch.setData(A, { visible: 11, extra: 4 }); lines(ch); },
           check: p => p.i === 10 ? ok('Yes! Its wick went under the low: the stop hunt.') : no('Look for the candle whose wick pokes UNDER the lower blue line.'),
           reveal: ch => ch.marks.push({ i: 10, price: A[10].l, text: 'sweep', color: GOLD, up: true }) },
-        { kind: 'choice', q: 'Did that candle <b>close back inside</b> the range (above the low line)?', options: ['Yes', 'No'], answer: 0, why: 'Its body ended above the low line. Only the wick went under.' },
-        { kind: 'choice', q: 'So what is the <b>bias</b>?', options: ['BUY bias', 'SELL bias', 'No bias'], answer: 0, why: 'Low swept + close back inside = the sellers\u2019 stops are gone. Look for buys.' },
+        { kind: 'choice', q: 'Did that candle <b>close back inside</b> the range (above the low line)?', options: ['Yes', 'No'], answer: 0, wrong: [null, 'Look at the body, not the wick: the body ended above the low line. Only the thin wick went under it, so it closed back inside.'],
+          why: 'Its body ended above the low line. Only the wick went under.' },
+        { kind: 'choice', q: 'So what is the <b>bias</b>?', options: ['BUY bias', 'SELL bias', 'No bias'], answer: 0, wrong: [null, 'A SELL bias comes from the HIGH being swept. Here the LOW was swept and price closed back inside, so the sellers\u2019 stops are gone: that points UP.', 'There is a bias: a sweep plus a close back inside is exactly the signal. Low swept + close back inside = BUY bias.'],
+          why: 'Low swept + close back inside = the sellers\u2019 stops are gone. Look for buys.' },
         { kind: 'choice', q: 'New chart. Look at the candle after Candle 1. Is this a <b>sweep</b> or a <b>breakout</b>?', setup: ch => { ch.setData(B, { visible: 11, extra: 4 }); lines(ch); },
-          options: ['Sweep → buy idea', 'Breakout → no buy'], answer: 1, why: 'It CLOSED under the low. A close through the level is a real breakout, not a sweep.' },
+          options: ['Sweep → buy idea', 'Breakout → no buy'], answer: 1, wrong: ['A sweep needs the candle to CLOSE back inside the range. This candle closed UNDER the low line, so it is a real breakout down: no buy.', null],
+          why: 'It CLOSED under the low. A close through the level is a real breakout, not a sweep.' },
         { kind: 'choice', q: 'Last chart. The white line is where price is now. Which half of the range is it in?', setup: ch => { ch.setData(C, { extra: 4 }); lines(ch); ch.lines.push({ price: 103.25, color: '#6b8cff', dash: true, label: '50%', i0: 9 }, { price: C[12].c, color: WHITE, label: 'price now', i0: 10 }); ch.draw(); },
-          options: ['Cheap half → buys are better here', 'Expensive half → sells are better here'], answer: 0, why: 'Price is under the 50%: the cheap half. Good place for buys.' }
+          options: ['Cheap half → buys are better here', 'Expensive half → sells are better here'], answer: 0, wrong: [null, 'The expensive half is ABOVE the 50% line. The white line is BELOW the 50%, between the 50% and the LOW: that is the cheap half, where buys are better.'],
+          why: 'Price is under the 50%: the cheap half. Good place for buys.' }
       ]
     };
   }
@@ -196,6 +204,7 @@
           setup: ch => { ch.userBox = null; ch.draw(); }, check: p => boxCheck(p.box, sz, 'supply'),
           reveal: ch => ch.zones.push({ ...sz, i1: null, color: RED, label: 'SUPPLY' }) },
         { kind: 'choice', q: 'Later, a 15m candle <b>closes all the way through</b> the demand zone. What now?', options: ['The zone is still good, buy there', 'The zone is dead. Look for the next one'], answer: 1,
+          wrong: ['A close all the way through the zone means the buyers who were waiting there are used up. It is not a floor anymore.', null],
           why: 'A close through the zone means the buyers there are gone.' }
       ]
     };
@@ -226,7 +235,8 @@
           q: '<b>SELL bias is confirmed.</b> The green box is a 15m demand zone below price. Wait for a <b>breakdown + retest</b>: a candle closes below the zone, price comes back into it, and a candle <b>closes back below</b> it. Then press SELL.',
           setup: ch => { ch.setData(B, { visible: 7 }); ch.zones.push({ ...zB, color: GREEN, label: '15m DEMAND' }); ch.draw(); },
           reveal: ch => { ch.visible = Math.max(ch.visible, 12); ch.marks.push({ i: 11, price: B[11].h, text: 'SELL here', color: RED, up: false }); } },
-        { kind: 'choice', q: 'For that SELL, where does your <b>stop</b> go?', options: ['Just above the zone', 'Just below your entry', 'No stop needed'], answer: 0, why: 'If price climbs back above the zone, the idea was wrong. So the stop goes just above it.' }
+        { kind: 'choice', q: 'For that SELL, where does your <b>stop</b> go?', options: ['Just above the zone', 'Just below your entry', 'No stop needed'], answer: 0, wrong: [null, 'For a SELL, price going UP is what hurts you, so the stop goes ABOVE your entry, not below it.', 'Never trade without a stop. One trade without a stop can wipe out many good ones.'],
+          why: 'If price climbs back above the zone, the idea was wrong. So the stop goes just above it.' }
       ]
     };
   }
@@ -262,8 +272,10 @@
         { kind: 'number', q: s => `How many <b>R</b> is TP2 with your stop? (TP2 − entry) ÷ (entry − stop) = (106 − ${entry}) ÷ (${entry} − ${s.stop.toFixed(2)}). Round to 1 decimal.`,
           check: (v, ch, st) => { const a = (106 - entry) / (entry - st.stop); return Math.abs(v - a) <= 0.25 ? ok(`Correct: ${a.toFixed(1)}R. You risk 1 to make ${a.toFixed(1)}.`) : no(`Not quite. Try again: ${(106 - entry).toFixed(2)} ÷ ${(entry - st.stop).toFixed(2)}.`); },
           answerText: st => ((106 - entry) / (entry - st.stop)).toFixed(1) + 'R' },
-        { kind: 'choice', q: 'You risk <b>$50</b>. TP2 is <b>2.5R</b>. How much do you make if TP2 is hit?', options: ['$50', '$125', '$250'], answer: 1, why: '2.5 × $50 = $125.' },
-        { kind: 'choice', q: 'You lost 3 trades today. What do you do?', options: ['Trade bigger to win it back', 'Stop for today'], answer: 1, why: 'Trading bigger after losses is how accounts blow up. Tomorrow is a new day.' }
+        { kind: 'choice', q: 'You risk <b>$50</b>. TP2 is <b>2.5R</b>. How much do you make if TP2 is hit?', options: ['$50', '$125', '$250'], answer: 1, wrong: ['$50 is only your risk (1R). TP2 is 2.5R, so you make 2.5 × $50.', null, '$250 would be 5R. TP2 is 2.5R: 2.5 × $50 = $125.'],
+          why: '2.5 × $50 = $125.' },
+        { kind: 'choice', q: 'You lost 3 trades today. What do you do?', options: ['Trade bigger to win it back', 'Stop for today'], answer: 1, wrong: ['Trading bigger after losses is how accounts blow up. Losing streaks are normal: stop and come back tomorrow.', null],
+          why: 'Trading bigger after losses is how accounts blow up. Tomorrow is a new day.' }
       ]
     };
   }
@@ -288,7 +300,8 @@
       tasks: [
         { kind: 'choice', q: '<b>4H structure: UP.</b> Price swept the 4H low (100.00) and the 4H candle closed back inside. What is your bias?',
           setup: ch => { ch.setData(all, { visible: view, range: [98.8, 106.9] }); lines(ch); ch.marks.push({ i: 14, price: all[14].l, text: 'sweep', color: GOLD, up: true }); ch.draw(); },
-          options: ['BUY bias', 'SELL bias', 'No trade'], answer: 0, why: 'Up structure + low swept + close back inside: everything points up.' },
+          options: ['BUY bias', 'SELL bias', 'No trade'], answer: 0, wrong: [null, 'A SELL would need the HIGH swept and a DOWN structure. Here the LOW was swept and the structure is UP.', 'All the checks agree (structure up, low swept, close back inside), so there is a clear BUY bias.'],
+          why: 'Up structure + low swept + close back inside: everything points up.' },
         { kind: 'box', q: 'Drag a box over the new <b>15m DEMAND zone</b>: the small pause right after the sweep, before the jump up.',
           check: p => boxCheck(p.box, z, 'demand'), reveal: ch => { ch.userBox = null; ch.zones.push({ ...z, i1: null, color: GREEN, label: '15m DEMAND' }); },
           after: ch => { ch.userBox = null; if (!ch.zones.length) ch.zones.push({ ...z, i1: null, color: GREEN, label: '15m DEMAND' }); ch.draw(); } },

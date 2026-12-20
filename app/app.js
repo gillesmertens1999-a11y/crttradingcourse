@@ -71,7 +71,7 @@
       b.parentElement.querySelectorAll('button').forEach(x => x.className = '');
       b.className = right ? 'ok' : 'no';
       const fb = view.querySelector('#fb'); fb.className = 'fb ' + (right ? 'ok' : 'no');
-      fb.textContent = (right ? 'Correct. ' : 'Not quite. ') + l.why;
+      fb.textContent = right ? 'Correct. ' + l.why : `Not quite. The right answer is “${l.o[l.a]}”. ` + l.why;
     };
     view.querySelector('#back').onclick = () => li ? lesson(mi, li - 1) : home();
     view.querySelector('#next').onclick = () => last ? examIntro(mi) : lesson(mi, li + 1);
@@ -167,7 +167,7 @@
         const i = +b.dataset.i, r = i === t.answer;
         panel.querySelectorAll('.opts button').forEach(x => x.className = '');
         b.className = r ? 'ok' : 'no';
-        grade(r ? { ok: true, msg: t.why } : { ok: false, msg: 'Not this one. Look again.' });
+        grade(r ? { ok: true, msg: t.why } : { ok: false, msg: (t.wrong && t.wrong[i]) || 'Not this one. Look again.' });
       };
       if (t.kind === 'number') {
         const go = () => { const v = parseFloat(panel.querySelector('#numIn').value.replace(',', '.')); if (isNaN(v)) return fb('no', 'Type a number first.'); grade(t.check(v, chart, S)); };

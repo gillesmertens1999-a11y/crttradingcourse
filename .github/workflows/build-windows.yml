@@ -34,6 +34,13 @@ jobs:
           git tag -f latest
           git push -f origin latest
 
+      - name: Remove the old "Latest build" release (so old .exe files don't pile up)
+        if: github.ref == 'refs/heads/main'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release delete latest --yes || true
+
       - name: Put the .exe files on the Releases page
         uses: softprops/action-gh-release@v2
         with:

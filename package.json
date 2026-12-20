@@ -1,6 +1,6 @@
 {
   "name": "crt-trading-course",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Learn trading from zero: candles, structure, CRT sweeps, supply & demand, entries and risk, with a hands-on chart exam after every module.",
   "main": "main.js",
   "private": true,
